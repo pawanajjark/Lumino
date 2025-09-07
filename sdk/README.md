@@ -1,23 +1,23 @@
-# @prism/sbtc-sdk
+# @lumino/sbtc-sdk
 
-> React SDK for Prism sBTC Payment Gateway - The Stripe for sBTC
+> React SDK for Lumino sBTC Payment Gateway - The Stripe for sBTC
 
 Accept Bitcoin payments as easily as Stripe with sBTC on the Stacks blockchain.
 
 ## Installation
 
 ```bash
-npm install @prism/sbtc-sdk
+npm install @lumino/sbtc-sdk
 ```
 
 ## Quick Start
 
 ### 1. Get Your API Keys
 
-Sign up at [prism-sbtc-gateway.vercel.app](https://prism-sbtc-gateway.vercel.app) to get your API keys:
+Sign up at [lumino-sbtc-gateway.vercel.app](https://lumino-sbtc-gateway.vercel.app) to get your API keys:
 
 ```bash
-curl -X POST https://prism-sbtc-gateway.vercel.app/api/merchants/signup \
+curl -X POST https://lumino-sbtc-gateway.vercel.app/api/merchants/signup \
   -H "Content-Type: application/json" \
   -d '{
     "email": "merchant@example.com",
@@ -29,11 +29,11 @@ curl -X POST https://prism-sbtc-gateway.vercel.app/api/merchants/signup \
 ### 2. Install and Use
 
 ```jsx
-import { PrismCheckout } from '@prism/sbtc-sdk';
+import { LuminoCheckout } from '@lumino/sbtc-sdk';
 
 function CheckoutPage() {
   return (
-    <PrismCheckout
+    <LuminoCheckout
       apiKey="pk_live_your_publishable_key"
       amount={1000000} // 0.01 sBTC (amounts in satoshis)
       description="Premium Plan Subscription"
@@ -52,7 +52,7 @@ function CheckoutPage() {
 
 ## API Reference
 
-### `<PrismCheckout>`
+### `<LuminoCheckout>`
 
 The main payment component for accepting sBTC payments.
 
@@ -73,14 +73,14 @@ The main payment component for accepting sBTC payments.
 | `className` | string | ❌ | CSS class name for styling |
 | `children` | ReactNode | ❌ | Custom button content (renders as clickable element) |
 
-### `PrismClient`
+### `LuminoClient`
 
 Low-level client for API interactions.
 
 ```javascript
-import { PrismClient } from '@prism/sbtc-sdk';
+import { LuminoClient } from '@lumino/sbtc-sdk';
 
-const client = new PrismClient({
+const client = new LuminoClient({
   apiKey: 'sk_live_your_secret_key' // Use secret key for server-side
 });
 
@@ -101,16 +101,16 @@ window.location.href = session.url;
 ### Basic Payment Button
 
 ```jsx
-import { PrismCheckout } from '@prism/sbtc-sdk';
+import { LuminoCheckout } from '@lumino/sbtc-sdk';
 
 function PaymentButton() {
   return (
-    <PrismCheckout
+    <LuminoCheckout
       apiKey="pk_live_abc123"
       amount={5000000} // 0.05 sBTC
       description="Digital Product"
       onSuccess={(result) => {
-        alert(\`Payment successful! ID: \${result.paymentId}\`);
+        alert(`Payment successful! ID: ${result.paymentId}`);
       }}
     />
   );
@@ -120,11 +120,11 @@ function PaymentButton() {
 ### Custom Styled Button
 
 ```jsx
-import { PrismCheckout } from '@prism/sbtc-sdk';
+import { LuminoCheckout } from '@lumino/sbtc-sdk';
 
 function CustomPaymentButton() {
   return (
-    <PrismCheckout
+    <LuminoCheckout
       apiKey="pk_live_abc123"
       amount={2500000} // 0.025 sBTC  
       description="Premium Feature"
@@ -134,7 +134,7 @@ function CustomPaymentButton() {
         🚀 Unlock Premium Features
         <span className="price">0.025 sBTC</span>
       </div>
-    </PrismCheckout>
+    </LuminoCheckout>
   );
 }
 ```
@@ -143,10 +143,10 @@ function CustomPaymentButton() {
 
 ```javascript
 // Server-side (Node.js, Next.js API route, etc.)
-import { PrismClient } from '@prism/sbtc-sdk';
+import { LuminoClient } from '@lumino/sbtc-sdk';
 
-const client = new PrismClient({
-  apiKey: process.env.PRISM_SECRET_KEY
+const client = new LuminoClient({
+  apiKey: process.env.LUMINO_SECRET_KEY
 });
 
 // Create checkout session
@@ -170,7 +170,7 @@ app.post('/create-checkout', async (req, res) => {
 ### Dynamic Pricing
 
 ```jsx
-import { PrismCheckout } from '@prism/sbtc-sdk';
+import { LuminoCheckout } from '@lumino/sbtc-sdk';
 import { useState } from 'react';
 
 function PricingPage() {
@@ -190,7 +190,7 @@ function PricingPage() {
         <option value="enterprise">Enterprise - 0.1 sBTC</option>
       </select>
       
-      <PrismCheckout
+      <LuminoCheckout
         apiKey="pk_live_abc123"
         amount={plans[selectedPlan].amount}
         description={plans[selectedPlan].description}
@@ -210,9 +210,9 @@ function PricingPage() {
 ### Development (Testnet)
 
 ```javascript
-import { PrismClient } from '@prism/sbtc-sdk';
+import { LuminoClient } from '@lumino/sbtc-sdk';
 
-const client = new PrismClient({
+const client = new LuminoClient({
   apiKey: 'pk_test_your_test_key',
   baseUrl: 'http://localhost:3000', // Local development
   testMode: true
@@ -222,11 +222,11 @@ const client = new PrismClient({
 ### Production (Mainnet)
 
 ```javascript
-import { PrismClient } from '@prism/sbtc-sdk';
+import { LuminoClient } from '@lumino/sbtc-sdk';
 
-const client = new PrismClient({
+const client = new LuminoClient({
   apiKey: 'pk_live_your_live_key',
-  baseUrl: 'https://prism-sbtc-gateway.vercel.app',
+  baseUrl: 'https://lumino-sbtc-gateway.vercel.app',
   testMode: false
 });
 ```
@@ -234,7 +234,7 @@ const client = new PrismClient({
 ## Error Handling
 
 ```jsx
-import { PrismCheckout } from '@prism/sbtc-sdk';
+import { LuminoCheckout } from '@lumino/sbtc-sdk';
 
 function PaymentWithErrorHandling() {
   const handlePaymentError = (error) => {
@@ -246,12 +246,12 @@ function PaymentWithErrorHandling() {
         // Handle cancellation
         break;
       default:
-        alert(\`Payment failed: \${error}\`);
+        alert(`Payment failed: ${error}`);
     }
   };
 
   return (
-    <PrismCheckout
+    <LuminoCheckout
       apiKey="pk_live_abc123"
       amount={1000000}
       description="Test Payment"
@@ -279,7 +279,7 @@ app.post('/webhooks/payment-confirmed', (req, res) => {
   if (status === 'succeeded') {
     // Payment was successful
     // Update your database, send confirmation email, etc.
-    console.log(\`Payment \${paymentId} succeeded for \${amount} satoshis\`);
+    console.log(`Payment ${paymentId} succeeded for ${amount} satoshis`);
   }
   
   res.status(200).json({ received: true });
@@ -291,7 +291,7 @@ app.post('/webhooks/payment-confirmed', (req, res) => {
 Full TypeScript support included:
 
 ```typescript
-import { PrismCheckout, PaymentResult, PrismConfig } from '@prism/sbtc-sdk';
+import { LuminoCheckout, PaymentResult, LuminoConfig } from '@lumino/sbtc-sdk';
 
 const handleSuccess = (result: PaymentResult) => {
   console.log('Payment ID:', result.paymentId);
@@ -299,7 +299,7 @@ const handleSuccess = (result: PaymentResult) => {
   console.log('Amount:', result.amount);
 };
 
-const config: PrismConfig = {
+const config: LuminoConfig = {
   apiKey: 'pk_live_abc123',
   testMode: false
 };
@@ -307,8 +307,8 @@ const config: PrismConfig = {
 
 ## Support
 
-- 📖 [Documentation](https://prism-sbtc-gateway.vercel.app/docs)
-- 🐛 [Issues](https://github.com/your-org/prism-sbtc-gateway/issues)  
+- 📖 [Documentation](https://lumino-sbtc-gateway.vercel.app/docs)
+- 🐛 [Issues](https://github.com/your-org/lumino-sbtc-gateway/issues)  
 - 💬 [Discord](https://discord.gg/stacks)
 
 ## License

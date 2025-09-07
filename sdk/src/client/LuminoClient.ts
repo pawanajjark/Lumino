@@ -1,10 +1,10 @@
-import type { PrismConfig, CheckoutSession, CreateCheckoutSessionRequest } from '../types';
+import type { LuminoConfig, CheckoutSession, CreateCheckoutSessionRequest } from '../types';
 import { DEFAULT_BASE_URL } from '../utils/constants';
 
-export class PrismClient {
-  private config: PrismConfig;
+export class LuminoClient {
+  private config: LuminoConfig;
 
-  constructor(config: PrismConfig) {
+  constructor(config: LuminoConfig) {
     this.config = {
       baseUrl: DEFAULT_BASE_URL,
       testMode: true,

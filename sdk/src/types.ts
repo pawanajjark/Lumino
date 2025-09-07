@@ -1,10 +1,10 @@
-export interface PrismConfig {
+export interface LuminoConfig {
   apiKey: string;
   baseUrl?: string;
   testMode?: boolean;
 }
 
-export interface PrismCheckoutProps {
+export interface LuminoCheckoutProps {
   apiKey: string;
   amount: number;
   description: string;

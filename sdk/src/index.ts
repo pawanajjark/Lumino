@@ -1,15 +1,15 @@
 // Export main components
-export { PrismCheckout } from './components/PrismCheckout';
-export { PrismProvider } from './components/PrismProvider';
+export { LuminoCheckout } from './components/LuminoCheckout';
+export { LuminoProvider } from './components/LuminoProvider';
 
 // Export types
 export type { 
-  PrismCheckoutProps, 
-  PrismConfig, 
+  LuminoCheckoutProps, 
+  LuminoConfig, 
   PaymentResult,
   CheckoutSession
 } from './types';
 
 // Export utilities
-export { PrismClient } from './client/PrismClient';
+export { LuminoClient } from './client/LuminoClient';
 export * from './utils/constants';

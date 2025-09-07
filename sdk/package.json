@@ -1,7 +1,7 @@
 {
-  "name": "@prism/sbtc-sdk",
+  "name": "@lumino/sbtc-sdk",
   "version": "1.0.0",
-  "description": "React SDK for Prism sBTC Payment Gateway - The Stripe for sBTC",
+  "description": "React SDK for Lumino sBTC Payment Gateway - The Stripe for sBTC",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
@@ -21,7 +21,7 @@
     "blockchain",
     "crypto"
   ],
-  "author": "Prism sBTC Gateway",
+  "author": "Lumino sBTC Gateway",
   "license": "MIT",
   "peerDependencies": {
     "react": ">=16.8.0",
@@ -39,10 +39,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/your-org/prism-sbtc-gateway"
+    "url": "https://github.com/your-org/lumino-sbtc-gateway"
   },
-  "homepage": "https://prism-sbtc-gateway.vercel.app",
+  "homepage": "https://lumino-sbtc-gateway.vercel.app",
   "bugs": {
-    "url": "https://github.com/your-org/prism-sbtc-gateway/issues"
+    "url": "https://github.com/your-org/lumino-sbtc-gateway/issues"
   }
 }

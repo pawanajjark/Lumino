@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import type { PrismCheckoutProps, PaymentResult } from '../types';
-import { PrismClient } from '../client/PrismClient';
+import type { LuminoCheckoutProps, PaymentResult } from '../types';
+import { LuminoClient } from '../client/LuminoClient';
 
-export const PrismCheckout: React.FC<PrismCheckoutProps> = ({
+export const LuminoCheckout: React.FC<LuminoCheckoutProps> = ({
   apiKey,
   amount,
   description,
@@ -20,7 +20,7 @@ export const PrismCheckout: React.FC<PrismCheckoutProps> = ({
   const [error, setError] = useState<string>('');
   const [paymentStatus, setPaymentStatus] = useState<'idle' | 'creating' | 'redirecting'>('idle');
 
-  const client = new PrismClient({ apiKey });
+  const client = new LuminoClient({ apiKey });
 
   const handleCheckout = async () => {
     try {
@@ -72,9 +72,9 @@ export const PrismCheckout: React.FC<PrismCheckoutProps> = ({
 
   // Default button rendering
   return (
-    <div className={`prism-checkout ${className}`}>
+    <div className={`lumino-checkout ${className}`}>
       {error && (
-        <div className="prism-error" style={{ 
+        <div className="lumino-error" style={{ 
           color: '#ef4444', 
           marginBottom: '1rem', 
           padding: '0.5rem',
@@ -119,7 +119,7 @@ export const PrismCheckout: React.FC<PrismCheckoutProps> = ({
         fontSize: '12px', 
         color: '#6b7280' 
       }}>
-        🔒 Secured by Stacks blockchain • Powered by Prism Gateway
+        🔒 Secured by Stacks blockchain • Powered by Lumino Gateway
       </div>
     </div>
   );

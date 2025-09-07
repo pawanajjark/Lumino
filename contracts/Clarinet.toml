@@ -1,6 +1,6 @@
 [project]
 name = 'contracts'
-description = 'Prism sBTC Payment Gateway Smart Contracts'
+description = 'Lumino sBTC Payment Gateway Smart Contracts'
 authors = []
 telemetry = true
 cache_dir = './.cache'

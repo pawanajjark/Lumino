@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-export default function PrismBackground() {
+export default function LuminoBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -21,7 +21,7 @@ export default function PrismBackground() {
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
-    // Prism/Crystal animation
+    // Lumino/Crystal animation
     const particles: Array<{
       x: number;
       y: number;
@@ -66,7 +66,7 @@ export default function PrismBackground() {
         if (particle.x <= 0 || particle.x >= canvas.width) particle.dx *= -1;
         if (particle.y <= 0 || particle.y >= canvas.height) particle.dy *= -1;
 
-        // Draw crystal/prism shape
+        // Draw crystal shape
         ctx.save();
         ctx.translate(particle.x, particle.y);
         ctx.rotate(particle.rotation);
@@ -97,7 +97,7 @@ export default function PrismBackground() {
         ctx.fill();
         ctx.stroke();
 
-        // Add internal lines for prism effect
+        // Add internal lines for crystal effect
         ctx.beginPath();
         ctx.moveTo(0, -particle.size);
         ctx.lineTo(0, particle.size);

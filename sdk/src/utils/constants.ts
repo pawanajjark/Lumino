@@ -1,5 +1,5 @@
 // Default configuration values
-export const DEFAULT_BASE_URL = 'https://prism-sbtc-gateway.vercel.app';
+export const DEFAULT_BASE_URL = 'https://lumino-sbtc-gateway.vercel.app';
 export const TESTNET_BASE_URL = 'http://localhost:3000';
 
 // Network constants

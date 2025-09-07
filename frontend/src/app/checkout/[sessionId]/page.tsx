@@ -178,7 +178,7 @@ export default function CheckoutPage() {
               <h1 className="text-xl font-bold text-white bg-gradient-to-r from-yellow-400 to-yellow-600 bg-clip-text text-transparent">
                 Secure Checkout
               </h1>
-              <p className="text-gray-400 text-sm">Powered by Prism sBTC Gateway</p>
+              <p className="text-gray-400 text-sm">Powered by Lumino sBTC Gateway</p>
             </div>
             <button
               onClick={handleCancel}

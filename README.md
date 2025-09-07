@@ -1,8 +1,8 @@
-# 🌟 Prism sBTC Payment Gateway
+# 🌟 Lumino sBTC Payment Gateway
 
 > **✅ LIVE ON STACKS TESTNET** - A production-ready, Stripe-like payment gateway for accepting Bitcoin payments via sBTC on the Stacks blockchain.
 
-![Prism sBTC Gateway](https://img.shields.io/badge/Status-Live%20on%20Testnet-brightgreen) ![Tests](https://img.shields.io/badge/Tests-15%2F15%20Passing-brightgreen) ![Contract](https://img.shields.io/badge/Contract-Deployed-blue)
+![Lumino sBTC Gateway](https://img.shields.io/badge/Status-Live%20on%20Testnet-brightgreen) ![Tests](https://img.shields.io/badge/Tests-15%2F15%20Passing-brightgreen) ![Contract](https://img.shields.io/badge/Contract-Deployed-blue)
 
 ## 🚀 Live System Status
 
@@ -16,8 +16,8 @@
 
 ```bash
 # 1. Clone and setup
-git clone <your-repo> prism-sbtc-gateway
-cd prism-sbtc-gateway
+git clone <your-repo> lumino-sbtc-gateway
+cd lumino-sbtc-gateway
 
 # 2. Install and run frontend
 cd frontend
@@ -44,7 +44,7 @@ npm run dev
 ## 🏗️ Architecture
 
 ```
-prism/
+lumino/
 ├── contracts/              # ✅ Deployed Smart Contracts
 │   ├── payment-gateway.clar      # Main payment gateway (LIVE)
 │   ├── mock-sbtc-token.clar      # Testing token

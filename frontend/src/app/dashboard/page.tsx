@@ -307,7 +307,7 @@ export default function MerchantDashboard() {
                 ← Back to Home
               </Link>
               <div>
-                <h1 className="text-3xl font-bold text-gray-900">Prism STX Gateway</h1>
+                <h1 className="text-3xl font-bold text-gray-900">Lumino STX Gateway</h1>
                 <p className="text-gray-600">Merchant Dashboard - Real Contract Data</p>
               </div>
             </div>

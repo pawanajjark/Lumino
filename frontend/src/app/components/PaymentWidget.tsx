@@ -30,7 +30,7 @@ export default function PaymentWidget({
       
       showConnect({
         appDetails: {
-          name: 'Prism sBTC Gateway',
+          name: 'Lumino sBTC Gateway',
           icon: window.location.origin + '/favicon.ico',
         },
         onFinish: (authData: { userSession: { loadUserData: () => { profile: { stxAddress: { testnet: string } } } } }) => {
@@ -92,7 +92,7 @@ export default function PaymentWidget({
         ],
         network: STACKS_TESTNET,
         appDetails: {
-          name: 'Prism sBTC Gateway',
+          name: 'Lumino sBTC Gateway',
           icon: window.location.origin + '/favicon.ico',
         },
         onFinish: ({ txId }: { txId: string }) => {
@@ -257,7 +257,7 @@ export default function PaymentWidget({
       {/* Security Notice */}
       <div className="mt-4 text-center">
         <p className="text-xs text-gray-500">
-          🔒 Secured by Stacks blockchain • Powered by Prism Gateway
+          🔒 Secured by Stacks blockchain • Powered by Lumino Gateway
         </p>
       </div>
     </div>

@@ -14,7 +14,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Prism sBTC Gateway - Stripe for sBTC",
+  title: "Lumino sBTC Gateway - Stripe for sBTC",
   description: "Accept sBTC payments as easily as traditional payments. Simple integration, merchant dashboard, and secure transactions.",
 };
 
