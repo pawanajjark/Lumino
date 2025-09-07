@@ -11,10 +11,10 @@ const CONTRACT_ADDRESS = 'STSK20J22GK8YK9Q2RE7S574HF6Y616AJ2N9CF6Z';
 const CONTRACT_NAME = 'lumino-stx';
 const network = STACKS_TESTNET;
 
-// GET /api/payments - Get all payment intents (like your dashboard)
+// GET /api/payments - Get latest payment intents (last 5)
 export async function GET(request: NextRequest) {
   try {
-    console.log('🔍 API: Loading all payment intents...');
+    console.log('🔍 API: Loading latest payment intents (last 5)...');
     
     // Get next payment ID to know how many payments exist
     const nextIdResult = await fetchCallReadOnlyFunction({
@@ -53,8 +53,9 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // Load all payments from 1 to nextPaymentId - 1
-    for (let i = 1; i < nextPaymentId; i++) {
+    // Load only the last 5 payments to avoid max request limit
+    const startId = Math.max(1, nextPaymentId - 5);
+    for (let i = startId; i < nextPaymentId; i++) {
       try {
         console.log(`🔍 Loading payment intent #${i}...`);
         
@@ -114,7 +115,7 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    console.log(`🎉 API: Successfully loaded ${payments.length} payment intents`);
+    console.log(`🎉 API: Successfully loaded ${payments.length} latest payment intents`);
     
     return NextResponse.json({
       success: true,

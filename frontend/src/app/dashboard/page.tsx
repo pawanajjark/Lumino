@@ -154,8 +154,9 @@ export default function MerchantDashboard() {
         return;
       }
 
-      // Load all payments from 1 to nextPaymentId - 1
-      for (let i = 1; i < nextPaymentId; i++) {
+      // Load only the last 5 payments to avoid max request limit
+      const startId = Math.max(1, nextPaymentId - 5);
+      for (let i = startId; i < nextPaymentId; i++) {
         try {
           console.log(`🔍 Loading payment intent #${i}...`);
           
