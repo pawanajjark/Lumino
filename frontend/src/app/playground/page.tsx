@@ -3,11 +3,13 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import STXPayment from '@/components/STXPayment';
 
 export default function PlaygroundPage() {
   const [apiKey, setApiKey] = useState('lum_demo_key_for_testing');
   const [amount, setAmount] = useState('50000000');
   const [description, setDescription] = useState('Premium Plan Subscription');
+  const [showLiveComponent, setShowLiveComponent] = useState(false);
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
@@ -42,7 +44,6 @@ function MyApp() {
       apiKey="${apiKey}"
       amount={${amount}}
       description="${description}"
-      merchantAddress="ST3T5EYGK18FP88DQJ5KDWWPKMMBX6Q8WWKR5CBXP"
       onSuccess={handleSuccess}
       onError={handleError}
       onConnect={handleConnect}
@@ -236,55 +237,127 @@ function MyApp() {
           {/* Live Preview */}
           <div className="space-y-6">
             <div className="bg-background-secondary border border-border rounded-xl p-6 shadow-soft">
-              <div className="flex items-center mb-6">
-                <span className="text-xl mr-3">🚀</span>
-                <div>
-                  <h2 className="text-lg font-semibold text-foreground">Live Preview</h2>
-                  <p className="text-sm text-foreground-muted">This is how the component will look in your application. Connect a testnet wallet to test the full payment flow.</p>
+              <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center">
+                  <span className="text-xl mr-3">🚀</span>
+                  <div>
+                    <h2 className="text-lg font-semibold text-foreground">Live Preview</h2>
+                    <p className="text-sm text-foreground-muted">
+                      {showLiveComponent 
+                        ? 'Real STXPayment component - connect your wallet to test actual payments!'
+                        : 'Mock preview showing the component design'
+                      }
+                    </p>
+                  </div>
+                </div>
+                
+                <div className="flex items-center bg-background border border-border rounded-lg p-1">
+                  <button
+                    onClick={() => setShowLiveComponent(false)}
+                    className={`px-3 py-1 text-sm font-medium rounded transition-colors ${
+                      !showLiveComponent 
+                        ? 'bg-primary text-white' 
+                        : 'text-foreground-muted hover:text-foreground'
+                    }`}
+                  >
+                    Mock
+                  </button>
+                  <button
+                    onClick={() => setShowLiveComponent(true)}
+                    className={`px-3 py-1 text-sm font-medium rounded transition-colors ${
+                      showLiveComponent 
+                        ? 'bg-primary text-white' 
+                        : 'text-foreground-muted hover:text-foreground'
+                    }`}
+                  >
+                    Live
+                  </button>
                 </div>
               </div>
               
               <div className="bg-background border border-border rounded-xl p-6">
                 <div className="max-w-sm mx-auto">
-                  {/* Mock Payment Widget */}
-                  <div className="bg-background-secondary border border-border rounded-lg p-6 shadow-soft">
-                    <div className="flex items-center justify-between mb-4">
-                      <h3 className="font-semibold text-foreground">{description}</h3>
-                      <span className="text-sm text-foreground-muted">{(parseInt(amount) / 1000000).toFixed(6)} STX</span>
+                  {showLiveComponent ? (
+                    /* Real STXPayment Component */
+                    <STXPayment
+                      apiKey={apiKey}
+                      amount={parseInt(amount)}
+                      description={description}
+                      onSuccess={(paymentId, transactionId) => {
+                        console.log('Payment successful!', { paymentId, transactionId });
+                        const toast = document.createElement('div');
+                        toast.textContent = `Payment successful! ID: ${paymentId}`;
+                        toast.className = 'fixed top-4 right-4 bg-success text-white px-4 py-2 rounded-lg shadow-medium z-50';
+                        document.body.appendChild(toast);
+                        setTimeout(() => document.body.removeChild(toast), 5000);
+                      }}
+                      onError={(error) => {
+                        console.error('Payment failed:', error);
+                        const toast = document.createElement('div');
+                        toast.textContent = `Payment failed: ${error.message || error}`;
+                        toast.className = 'fixed top-4 right-4 bg-error text-white px-4 py-2 rounded-lg shadow-medium z-50';
+                        document.body.appendChild(toast);
+                        setTimeout(() => document.body.removeChild(toast), 5000);
+                      }}
+                      onConnect={(address) => {
+                        console.log('Wallet connected:', address);
+                        const toast = document.createElement('div');
+                        toast.textContent = `Wallet connected: ${address.slice(0, 6)}...${address.slice(-4)}`;
+                        toast.className = 'fixed top-4 right-4 bg-primary text-white px-4 py-2 rounded-lg shadow-medium z-50';
+                        document.body.appendChild(toast);
+                        setTimeout(() => document.body.removeChild(toast), 3000);
+                      }}
+                    />
+                  ) : (
+                    /* Mock Payment Widget */
+                    <div className="bg-background-secondary border border-border rounded-lg p-6 shadow-soft">
+                      <div className="flex items-center justify-between mb-4">
+                        <h3 className="font-semibold text-foreground">{description}</h3>
+                        <span className="text-sm text-foreground-muted">{(parseInt(amount) / 1000000).toFixed(6)} STX</span>
+                      </div>
+                      
+                      <div className="space-y-3 mb-6">
+                        <div className="flex justify-between text-sm">
+                          <span className="text-foreground-muted">Amount:</span>
+                          <span className="text-foreground">{(parseInt(amount) / 1000000).toFixed(6)} STX</span>
+                        </div>
+                        <div className="flex justify-between text-sm">
+                          <span className="text-foreground-muted">Platform fee (2.5%):</span>
+                          <span className="text-foreground">{(parseInt(amount) * 0.025 / 1000000).toFixed(6)} STX</span>
+                        </div>
+                        <div className="border-t border-border pt-2 flex justify-between font-medium">
+                          <span className="text-foreground">Total:</span>
+                          <span className="text-foreground">{(parseInt(amount) * 1.025 / 1000000).toFixed(6)} STX</span>
+                        </div>
+                      </div>
+                      
+                      <div className="space-y-3">
+                        <div className="flex items-center text-sm text-success">
+                          <span className="w-2 h-2 bg-success rounded-full mr-2"></span>
+                          Wallet Connected (Mock)
+                        </div>
+                        <div className="text-xs text-foreground-muted">ST3NBRSFKX...QM4QT</div>
+                        <div className="text-xs text-foreground-muted">Balance: 50.000000 STX</div>
+                      </div>
+                      
+                      <button 
+                        className="w-full bg-primary text-white py-3 rounded-lg font-medium hover:bg-primary-dark transition-colors mt-4"
+                        onClick={() => {
+                          const toast = document.createElement('div');
+                          toast.textContent = 'This is a mock preview. Switch to "Live" mode to test real payments!';
+                          toast.className = 'fixed top-4 right-4 bg-warning text-white px-4 py-2 rounded-lg shadow-medium z-50';
+                          document.body.appendChild(toast);
+                          setTimeout(() => document.body.removeChild(toast), 3000);
+                        }}
+                      >
+                        Pay {(parseInt(amount) / 1000000).toFixed(6)} STX
+                      </button>
+                      
+                      <p className="text-xs text-foreground-muted text-center mt-3">
+                        Secured by Stacks blockchain
+                      </p>
                     </div>
-                    
-                    <div className="space-y-3 mb-6">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-foreground-muted">Amount:</span>
-                        <span className="text-foreground">{(parseInt(amount) / 1000000).toFixed(6)} STX</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-foreground-muted">Platform fee (2.5%):</span>
-                        <span className="text-foreground">{(parseInt(amount) * 0.025 / 1000000).toFixed(6)} STX</span>
-                      </div>
-                      <div className="border-t border-border pt-2 flex justify-between font-medium">
-                        <span className="text-foreground">Total:</span>
-                        <span className="text-foreground">{(parseInt(amount) * 1.025 / 1000000).toFixed(6)} STX</span>
-                      </div>
-                    </div>
-                    
-                    <div className="space-y-3">
-                      <div className="flex items-center text-sm text-success">
-                        <span className="w-2 h-2 bg-success rounded-full mr-2"></span>
-                        Wallet Connected
-                      </div>
-                      <div className="text-xs text-foreground-muted">ST3NBRSFKX...QM4QT</div>
-                      <div className="text-xs text-foreground-muted">Balance: 50.000000 STX</div>
-                    </div>
-                    
-                    <button className="w-full bg-primary text-white py-3 rounded-lg font-medium hover:bg-primary-dark transition-colors mt-4">
-                      Pay {(parseInt(amount) / 1000000).toFixed(6)} STX
-                    </button>
-                    
-                    <p className="text-xs text-foreground-muted text-center mt-3">
-                      Secured by Stacks blockchain
-                    </p>
-                  </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -351,6 +424,11 @@ function MyApp() {
                 <div>
                   <div className="font-medium text-foreground mb-1">description <span className="text-error">*</span></div>
                   <div className="text-foreground-muted">Description of what the payment is for</div>
+                </div>
+                
+                <div>
+                  <div className="font-medium text-foreground mb-1">merchantAddress <span className="text-error">*</span></div>
+                  <div className="text-foreground-muted">Stacks address that will receive the payment</div>
                 </div>
                 
                 <div>

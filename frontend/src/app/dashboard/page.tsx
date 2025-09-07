@@ -172,32 +172,84 @@ export default function MerchantDashboard() {
     try {
       setProcessingPayment(payment.id);
       
+      console.log('🚀 Starting payment process...');
+      console.log('📦 Payment object:', payment);
+      console.log('💰 Amount (raw):', payment.amount);
+      console.log('💰 Amount (string):', payment.amount.toString());
+      console.log('🏪 Merchant:', payment.merchant);
+      console.log('👤 Customer:', payment.customer);
+      console.log('🆔 Payment ID:', payment.id);
+      
+      // Check if wallet is connected
+      if (!userAddress) {
+        throw new Error('Wallet not connected');
+      }
+      
+      // Check if user is the customer
+      if (payment.customer !== userAddress) {
+        throw new Error('You can only pay for your own payment intents');
+      }
+      
+      console.log('✅ Pre-flight checks passed, initiating STX transfer...');
+      
       // Use Stacks Connect to process the payment
-      await request('stx_transferTokens', {
+      const result = await request('stx_transferTokens', {
         recipient: payment.merchant,
-        amount: payment.amount,
-        memo: `Payment for ${payment.description} (ID: ${payment.id})`
+        amount: payment.amount.toString(),
+        memo: `Lumino Payment: ${payment.description} (ID: ${payment.id})`,
+        network: 'testnet'
       });
+
+      console.log('✅ STX transfer successful!');
+      console.log('📄 Transaction result:', result);
+
+      // Update payment status via API if available
+      try {
+        console.log('🔄 Updating payment status via API...');
+        const updateResponse = await fetch(`/api/payments/${payment.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            status: 'succeeded',
+            transactionId: result.txId,
+            processedAt: new Date().toISOString()
+          })
+        });
+        
+        if (updateResponse.ok) {
+          console.log('✅ Payment status updated successfully');
+        } else {
+          console.warn('⚠️ Failed to update payment status via API');
+        }
+      } catch (updateError) {
+        console.warn('⚠️ Error updating payment status:', updateError);
+      }
 
       // Show success notification
       const toast = document.createElement('div');
-      toast.textContent = 'Payment processed successfully!';
+      toast.textContent = `Payment successful! ${(parseFloat(payment.amount) / 1000000).toFixed(6)} STX sent to merchant.`;
       toast.className = 'fixed top-4 right-4 bg-success text-white px-4 py-2 rounded-lg shadow-medium z-50';
       document.body.appendChild(toast);
-      setTimeout(() => document.body.removeChild(toast), 3000);
+      setTimeout(() => document.body.removeChild(toast), 4000);
 
       // Refresh payments list
+      console.log('🔄 Refreshing payments list...');
       await loadAllPaymentIntents();
       
     } catch (error) {
-      console.error('Payment failed:', error);
+      console.error('❌ Payment failed:', error);
+      console.error('❌ Error details:', {
+        message: error.message,
+        stack: error.stack,
+        payment: payment
+      });
       
       // Show error notification
       const toast = document.createElement('div');
-      toast.textContent = 'Payment failed. Please try again.';
+      toast.textContent = `Payment failed: ${error.message || 'Unknown error occurred'}`;
       toast.className = 'fixed top-4 right-4 bg-error text-white px-4 py-2 rounded-lg shadow-medium z-50';
       document.body.appendChild(toast);
-      setTimeout(() => document.body.removeChild(toast), 3000);
+      setTimeout(() => document.body.removeChild(toast), 5000);
     } finally {
       setProcessingPayment(null);
     }
@@ -472,7 +524,15 @@ export default function MerchantDashboard() {
                           <td className="px-6 py-4 whitespace-nowrap text-sm">
                             {payment.status === 'created' && payment.customer === userAddress ? (
                               <button
-                                onClick={() => processPayment(payment)}
+                                onClick={() => {
+                                  console.log('💳 PAY BUTTON CLICKED FROM DASHBOARD!');
+                                  console.log('🆔 Payment ID:', payment.id);
+                                  console.log('📦 Payment Details:', payment);
+                                  console.log('👤 User Address:', userAddress);
+                                  console.log('🏪 Merchant Address:', payment.merchant);
+                                  console.log('💰 Amount:', payment.amount);
+                                  processPayment(payment);
+                                }}
                                 disabled={processingPayment === payment.id}
                                 className="bg-primary text-white px-3 py-1.5 rounded-md text-xs font-medium hover:bg-primary-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-1"
                               >
