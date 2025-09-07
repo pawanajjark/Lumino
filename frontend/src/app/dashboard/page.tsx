@@ -55,6 +55,7 @@ export default function MerchantDashboard() {
         const address = localStorage.addresses.stx[0].address;
         setIsConnected(true);
         setUserAddress(address);
+        setMerchantAddress(address); // Set merchant address to connected wallet
         // Get or create API key for this wallet
         await getOrCreateApiKey(address);
       }
@@ -73,8 +74,11 @@ export default function MerchantDashboard() {
         const address = response.addresses.stx[0].address;
         setIsConnected(true);
         setUserAddress(address);
+        setMerchantAddress(address); // Set merchant address to connected wallet
         // Get or create API key for this wallet
         await getOrCreateApiKey(address);
+        // Reload payments for the new merchant
+        loadAllPaymentIntents();
       }
     } catch (error) {
       console.error('Failed to connect wallet:', error);
@@ -114,7 +118,7 @@ export default function MerchantDashboard() {
 
   // Load all payment intents from the contract (using your working logic)
   const loadAllPaymentIntents = async () => {
-    console.log('🔍 Loading all payment intents...');
+    console.log('🔍 Loading payment intents for merchant:', userAddress || merchantAddress);
     setLoadingPayments(true);
     
     try {
@@ -154,8 +158,10 @@ export default function MerchantDashboard() {
         return;
       }
 
-      // Load only the last 5 payments to avoid max request limit
-      const startId = Math.max(1, nextPaymentId - 5);
+      // Load payments and filter by merchant (prioritize connected wallet)
+      const currentMerchant = userAddress || merchantAddress;
+      const startId = Math.max(1, nextPaymentId - 20); // Load more to find merchant-specific payments
+      
       for (let i = startId; i < nextPaymentId; i++) {
         try {
           console.log(`🔍 Loading payment intent #${i}...`);
@@ -174,49 +180,58 @@ export default function MerchantDashboard() {
           // Check if payment exists - it should be a tuple, not an optional
           if (paymentData && paymentData.type && paymentData.type.includes('tuple') && paymentData.value) {
             const payment = paymentData.value;
+            const paymentMerchant = payment.merchant?.value || 'Unknown';
             
-            const formattedIntent = {
-              id: i,
-              merchant: payment.merchant?.value || 'Unknown',
-              customer: payment.customer?.value || 'Unknown',
-              amount: payment.amount?.value || '0',
-              currency: payment.currency?.value || 'STX',
-              status: payment.status?.value || 'unknown',
-              createdAt: payment['created-at']?.value ? 
-                new Date(parseInt(payment['created-at'].value) * 1000).toLocaleString() : 'Unknown',
-              processedAt: payment['processed-at']?.type === 'some' && payment['processed-at']?.value ? 
-                new Date(parseInt(payment['processed-at'].value.value) * 1000).toLocaleString() : null,
-              description: payment.description?.value || 'No description',
-              metadata: payment.metadata?.value || '{}'
-            };
-            
-            intents.push(formattedIntent);
+            // Only include payments for this merchant
+            if (paymentMerchant === currentMerchant) {
+              const formattedIntent = {
+                id: i,
+                merchant: paymentMerchant,
+                customer: payment.customer?.value || 'Unknown',
+                amount: payment.amount?.value || '0',
+                currency: payment.currency?.value || 'STX',
+                status: payment.status?.value || 'unknown',
+                createdAt: payment['created-at']?.value ? 
+                  new Date(parseInt(payment['created-at'].value) * 1000).toLocaleString() : 'Unknown',
+                processedAt: payment['processed-at']?.type === 'some' && payment['processed-at']?.value ? 
+                  new Date(parseInt(payment['processed-at'].value.value) * 1000).toLocaleString() : null,
+                description: payment.description?.value || 'No description',
+                metadata: payment.metadata?.value || '{}'
+              };
+              
+              intents.push(formattedIntent);
+            }
           } else if (paymentData && paymentData.type === 'some') {
             // Handle optional type (old format)
             const payment = paymentData.value;
-            const formattedIntent = {
-              id: i,
-              merchant: payment.merchant?.value || 'Unknown',
-              customer: payment.customer?.value || 'Unknown',
-              amount: payment.amount?.value || '0',
-              currency: payment.currency?.data || payment.currency?.value || 'STX',
-              status: payment.status?.data || payment.status?.value || 'unknown',
-              createdAt: payment['created-at']?.value ? 
-                new Date(parseInt(payment['created-at'].value) * 1000).toLocaleString() : 'Unknown',
-              processedAt: payment['processed-at']?.type === 'some' && payment['processed-at']?.value ? 
-                new Date(parseInt(payment['processed-at'].value.value) * 1000).toLocaleString() : null,
-              description: payment.description?.data || payment.description?.value || 'No description',
-              metadata: payment.metadata?.data || payment.metadata?.value || '{}'
-            };
+            const paymentMerchant = payment.merchant?.value || 'Unknown';
             
-            intents.push(formattedIntent);
+            // Only include payments for this merchant
+            if (paymentMerchant === currentMerchant) {
+              const formattedIntent = {
+                id: i,
+                merchant: paymentMerchant,
+                customer: payment.customer?.value || 'Unknown',
+                amount: payment.amount?.value || '0',
+                currency: payment.currency?.data || payment.currency?.value || 'STX',
+                status: payment.status?.data || payment.status?.value || 'unknown',
+                createdAt: payment['created-at']?.value ? 
+                  new Date(parseInt(payment['created-at'].value) * 1000).toLocaleString() : 'Unknown',
+                processedAt: payment['processed-at']?.type === 'some' && payment['processed-at']?.value ? 
+                  new Date(parseInt(payment['processed-at'].value.value) * 1000).toLocaleString() : null,
+                description: payment.description?.data || payment.description?.value || 'No description',
+                metadata: payment.metadata?.data || payment.metadata?.value || '{}'
+              };
+              
+              intents.push(formattedIntent);
+            }
           }
         } catch (error) {
           console.error(`❌ Error loading payment ${i}:`, error);
         }
       }
 
-      console.log(`🎉 Successfully loaded ${intents.length} payment intents:`, intents);
+      console.log(`🎉 Successfully loaded ${intents.length} payment intents for merchant ${currentMerchant}:`, intents);
       setPayments(intents);
 
       // Calculate stats from real data
@@ -324,6 +339,9 @@ export default function MerchantDashboard() {
                       disconnect();
                       setIsConnected(false);
                       setUserAddress('');
+                      setMerchantAddress('ST3T5EYGK18FP88DQJ5KDWWPKMMBX6Q8WWKR5CBXP'); // Reset to default
+                      setApiKey('');
+                      loadAllPaymentIntents(); // Reload with default merchant
                     }}
                     className="text-sm text-gray-500 hover:text-gray-700"
                   >
@@ -387,9 +405,15 @@ export default function MerchantDashboard() {
                 type="text"
                 value={merchantAddress}
                 onChange={(e) => setMerchantAddress(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm font-mono"
+                disabled={isConnected}
+                className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm font-mono ${isConnected ? 'bg-gray-100 text-gray-600' : ''}`}
                 placeholder="Enter merchant Stacks address..."
               />
+              {isConnected && (
+                <p className="text-xs text-blue-600 mt-1">
+                  ✅ Using connected wallet address as merchant
+                </p>
+              )}
               <div className="mt-2 flex items-center justify-between text-xs">
                 <span className="text-gray-500">
                   Default: Contract Owner ({CONTRACT_ADDRESS.slice(0, 8)}...{CONTRACT_ADDRESS.slice(-6)})
@@ -425,7 +449,13 @@ export default function MerchantDashboard() {
           <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
             <div>
               <h3 className="text-lg font-semibold text-gray-900">Payment Intents</h3>
-              <p className="text-sm text-gray-600 mt-1">Real transactions from the blockchain</p>
+              <p className="text-sm text-gray-600 mt-1">
+                {isConnected ? (
+                  <>Showing payments for <span className="font-semibold text-green-600">your connected wallet</span>: <span className="font-mono text-blue-600">{userAddress.slice(0, 8)}...{userAddress.slice(-6)}</span></>
+                ) : (
+                  <>Showing payments for merchant: <span className="font-mono text-blue-600">{merchantAddress.slice(0, 8)}...{merchantAddress.slice(-6)}</span></>
+                )}
+              </p>
             </div>
             <button
               onClick={loadAllPaymentIntents}

@@ -14,7 +14,13 @@ const network = STACKS_TESTNET;
 // GET /api/stats - Get payment statistics (like your dashboard stats)
 export async function GET(request: NextRequest) {
   try {
+    const { searchParams } = new URL(request.url);
+    const merchantAddress = searchParams.get('merchant');
+    
     console.log('📊 API: Calculating payment statistics...');
+    if (merchantAddress) {
+      console.log('🏪 Filtering stats by merchant:', merchantAddress);
+    }
     
     // Get next payment ID to know how many payments exist
     const nextIdResult = await fetchCallReadOnlyFunction({
@@ -77,16 +83,21 @@ export async function GET(request: NextRequest) {
         }
         
         if (payment) {
-          const amount = parseInt(payment.amount?.value || '0');
-          const status = payment.status?.value || payment.status?.data || 'unknown';
+          const paymentMerchant = payment.merchant?.value || 'Unknown';
           
-          if (status === 'succeeded') {
-            stats.totalVolume += amount;
-            stats.successfulPayments += 1;
-          } else if (status === 'created') {
-            stats.pendingPayments += 1;
-          } else {
-            stats.failedPayments += 1;
+          // Filter by merchant if specified
+          if (!merchantAddress || paymentMerchant === merchantAddress) {
+            const amount = parseInt(payment.amount?.value || '0');
+            const status = payment.status?.value || payment.status?.data || 'unknown';
+            
+            if (status === 'succeeded') {
+              stats.totalVolume += amount;
+              stats.successfulPayments += 1;
+            } else if (status === 'created') {
+              stats.pendingPayments += 1;
+            } else {
+              stats.failedPayments += 1;
+            }
           }
         }
       } catch (error) {

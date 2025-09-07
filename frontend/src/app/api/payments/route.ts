@@ -14,7 +14,13 @@ const network = STACKS_TESTNET;
 // GET /api/payments - Get latest payment intents (last 5)
 export async function GET(request: NextRequest) {
   try {
+    const { searchParams } = new URL(request.url);
+    const merchantAddress = searchParams.get('merchant');
+    
     console.log('🔍 API: Loading latest payment intents (last 5)...');
+    if (merchantAddress) {
+      console.log('🏪 Filtering by merchant:', merchantAddress);
+    }
     
     // Get next payment ID to know how many payments exist
     const nextIdResult = await fetchCallReadOnlyFunction({
@@ -89,7 +95,10 @@ export async function GET(request: NextRequest) {
             metadata: payment.metadata?.value || '{}'
           };
           
-          payments.push(formattedPayment);
+          // Filter by merchant if specified
+          if (!merchantAddress || formattedPayment.merchant === merchantAddress) {
+            payments.push(formattedPayment);
+          }
         } else if (paymentData && paymentData.type === 'some') {
           // Handle optional type (old format)
           const payment = paymentData.value;
@@ -108,7 +117,10 @@ export async function GET(request: NextRequest) {
             metadata: payment.metadata?.data || payment.metadata?.value || '{}'
           };
           
-          payments.push(formattedPayment);
+          // Filter by merchant if specified
+          if (!merchantAddress || formattedPayment.merchant === merchantAddress) {
+            payments.push(formattedPayment);
+          }
         }
       } catch (error) {
         console.error(`❌ Error loading payment ${i}:`, error);
