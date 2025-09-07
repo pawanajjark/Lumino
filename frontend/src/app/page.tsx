@@ -165,7 +165,6 @@ export default function Home() {
 {`<PaymentWidget
   amount={50000000}  // 0.5 STX (500 tokens)
   description="Premium Plan Subscription"
-  merchantAddress="ST1..."
   apiKey="your-api-key-here"
   onSuccess={(paymentId) => {
     console.log('Payment successful:', paymentId);

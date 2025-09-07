@@ -32,14 +32,6 @@ export default function DocsPage() {
                 <p className="text-gray-400">Live Integration Guide</p>
               </div>
             </div>
-            <div className="flex space-x-4">
-              <button 
-                onClick={() => copyToClipboard('ST2T5QMZ2AS5N2P6V0S51EVYVKV32QD44DR9T3FRR.payment-gateway')}
-                className="border border-yellow-400/50 text-yellow-400 px-4 py-2 rounded-lg hover:bg-yellow-400/10 transition-all duration-300 font-semibold text-sm"
-              >
-                📋 Copy Contract Address
-              </button>
-            </div>
           </div>
         </div>
       </nav>

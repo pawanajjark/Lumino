@@ -34,7 +34,7 @@ export default function MerchantDashboard() {
   const [loadingPayments, setLoadingPayments] = useState(false);
   const [userAddress, setUserAddress] = useState('');
   const [isConnected, setIsConnected] = useState(false);
-  const [merchantAddress, setMerchantAddress] = useState('ST3T5EYGK18FP88DQJ5KDWWPKMMBX6Q8WWKR5CBXP');
+  const [merchantAddress, setMerchantAddress] = useState('');
   const [apiKey, setApiKey] = useState('');
   const [stats, setStats] = useState({
     totalVolume: 0,
@@ -42,6 +42,27 @@ export default function MerchantDashboard() {
     pendingPayments: 0,
     failedPayments: 0
   });
+  const [walletBalance, setWalletBalance] = useState(0);
+
+  // Function to fetch wallet balance
+  const fetchWalletBalance = async (address: string) => {
+    try {
+      const functionArgs = [];
+      const result = await fetchCallReadOnlyFunction({
+        contractAddress: CONTRACT_ADDRESS,
+        contractName: CONTRACT_NAME,
+        functionName: 'get-balance',
+        functionArgs,
+        network,
+        senderAddress: address
+      });
+      const balance = cvToValue(result);
+      setWalletBalance(typeof balance === 'bigint' ? Number(balance) : 0);
+    } catch (error) {
+      console.error('Error fetching wallet balance:', error);
+      setWalletBalance(0);
+    }
+  };
 
   useEffect(() => {
     checkWalletConnection();
@@ -58,6 +79,8 @@ export default function MerchantDashboard() {
         setMerchantAddress(address); // Set merchant address to connected wallet
         // Get or create API key for this wallet
         await getOrCreateApiKey(address);
+        // Fetch wallet balance
+        await fetchWalletBalance(address);
       }
     } catch (error) {
       console.error('Error checking wallet connection:', error);
@@ -77,6 +100,8 @@ export default function MerchantDashboard() {
         setMerchantAddress(address); // Set merchant address to connected wallet
         // Get or create API key for this wallet
         await getOrCreateApiKey(address);
+        // Fetch wallet balance
+        await fetchWalletBalance(address);
         // Reload payments for the new merchant
         loadAllPaymentIntents();
       }
@@ -355,7 +380,7 @@ export default function MerchantDashboard() {
                       disconnect();
                       setIsConnected(false);
                       setUserAddress('');
-                      setMerchantAddress('ST3T5EYGK18FP88DQJ5KDWWPKMMBX6Q8WWKR5CBXP'); // Reset to default
+                      setMerchantAddress(''); // Reset merchant address
                       setApiKey('');
                       loadAllPaymentIntents(); // Reload with default merchant
                     }}
@@ -372,12 +397,7 @@ export default function MerchantDashboard() {
                   Connect Wallet
               </button>
               )}
-              <button 
-                onClick={handleCopyContract}
-                className="bg-white/10 backdrop-blur-md border border-white/20 text-white px-4 py-2 rounded-lg hover:bg-white/20 font-medium transition-all"
-              >
-                📋 Copy Contract
-              </button>
+              
             </div>
           </div>
         </div>
@@ -386,8 +406,56 @@ export default function MerchantDashboard() {
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Full Width Layout */}
         <div className="space-y-8">
+        {/* API Key Section */}
+        <div className="bg-white/10 backdrop-blur-md rounded-xl border border-white/20 p-6 mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-xl font-bold text-white">🔑 API Key</h3>
+            <span className="bg-gradient-to-r from-green-500 to-green-600 text-white text-xs px-3 py-1 rounded-full font-medium">Live</span>
+          </div>
+          
+          {apiKey ? (
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Your API Key
+                </label>
+                <div className="flex items-center space-x-2">
+                  <code className="flex-1 bg-black/40 border border-white/20 rounded px-3 py-2 text-xs font-mono text-purple-300 break-all">
+                    {apiKey}
+                  </code>
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(apiKey);
+                      alert('API key copied to clipboard!');
+                    }}
+                    className="p-2 text-gray-400 hover:text-white transition-colors"
+                    title="Copy API Key"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                  </button>
+                </div>
+                <p className="text-xs text-gray-400 mt-2">
+                  Use this key in your widget integration
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="text-center py-6">
+              <div className="text-gray-400 mb-4">
+                <svg className="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v-2H7v-2H4a1 1 0 01-1-1v-1m0 0V9a6 6 0 016-6h2a1 1 0 011 1v3m-6 0a2 2 0 012-2h2a2 2 0 012 2v1H9V9z" />
+                </svg>
+              </div>
+              <p className="text-white font-medium">Connect your wallet</p>
+              <p className="text-sm text-gray-400 mt-1">to get your API key</p>
+            </div>
+          )}
+        </div>
+
         {/* Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <div className="bg-gradient-to-r from-blue-500 to-blue-600 p-6 rounded-xl shadow-lg text-white">
             <div className="flex items-center justify-between">
               <div>
@@ -440,57 +508,6 @@ export default function MerchantDashboard() {
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Merchant Configuration */}
-        <div className="bg-white/10 backdrop-blur-md p-8 rounded-xl border border-white/20 mb-8">
-          <h3 className="text-2xl font-bold text-white mb-6">🏪 Merchant Configuration</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-300 mb-2">
-                Merchant Address (Who receives payments):
-              </label>
-              <input
-                type="text"
-                value={merchantAddress}
-                onChange={(e) => setMerchantAddress(e.target.value)}
-                disabled={isConnected}
-                className={`w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm font-mono text-white placeholder-gray-400 ${isConnected ? 'bg-white/5 text-gray-300' : ''}`}
-                placeholder="Enter merchant Stacks address..."
-              />
-              {isConnected && (
-                <p className="text-xs text-green-300 mt-1">
-                  ✅ Using connected wallet address as merchant
-                </p>
-              )}
-              <div className="mt-2 flex items-center justify-between text-xs">
-                <span className="text-gray-400">
-                  Default: Contract Owner ({CONTRACT_ADDRESS.slice(0, 8)}...{CONTRACT_ADDRESS.slice(-6)})
-                </span>
-                <button
-                  onClick={() => setMerchantAddress(CONTRACT_ADDRESS)}
-                  className="text-purple-400 hover:text-purple-300 font-medium transition-colors"
-                >
-                  Reset to Default
-                </button>
-              </div>
-            </div>
-            
-            <div className="space-y-3">
-            <div>
-                <p className="text-sm text-gray-400">Contract Address</p>
-                <p className="text-sm text-white font-mono">{CONTRACT_ADDRESS}.{CONTRACT_NAME}</p>
-            </div>
-            <div>
-                <p className="text-sm text-gray-400">Platform Fee</p>
-                <p className="text-sm text-white">2.5%</p>
-            </div>
-            <div>
-                <p className="text-sm text-gray-400">Network</p>
-                <p className="text-sm text-white">Stacks Testnet</p>
               </div>
             </div>
           </div>
@@ -628,7 +645,6 @@ export default function MerchantDashboard() {
                         const code = `<PaymentWidget
   amount={50000000}  // 0.5 STX (500 tokens)
   description="Premium Plan Subscription"
-  merchantAddress="${merchantAddress}"
   apiKey="${apiKey || 'your-api-key-here'}"
   onSuccess={(paymentId) => {
     console.log('Payment successful:', paymentId);
@@ -655,7 +671,6 @@ export default function MerchantDashboard() {
 {`<PaymentWidget
   amount={50000000}  // 0.5 STX (500 tokens)
   description="Premium Plan Subscription"
-  merchantAddress="${merchantAddress}"
   apiKey="${apiKey || 'your-api-key-here'}"
   onSuccess={(paymentId) => {
     console.log('Payment successful:', paymentId);

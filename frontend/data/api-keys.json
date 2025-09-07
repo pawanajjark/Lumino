@@ -10,5 +10,11 @@
     "apiKey": "lum_698c29c8b1068174e34376252574c1fe",
     "createdAt": "2025-09-07T12:35:22.499Z",
     "isActive": true
+  },
+  "lum_f3be782fd26e0b47d99fddb1a462ec2f": {
+    "walletAddress": "ST1XM3FAJRDF9KRK2RDA37XWRBHAGZH1E59Q0AQDT",
+    "apiKey": "lum_f3be782fd26e0b47d99fddb1a462ec2f",
+    "createdAt": "2025-09-07T20:13:47.040Z",
+    "isActive": true
   }
 }
