@@ -1,6 +1,10 @@
 // Default configuration values
-export const DEFAULT_BASE_URL = 'https://lumino-sbtc-gateway.vercel.app';
+export const DEFAULT_BASE_URL = 'https://lumino-stx-gateway.vercel.app';
 export const TESTNET_BASE_URL = 'http://localhost:3000';
+
+// Contract constants
+export const CONTRACT_ADDRESS = 'STSK20J22GK8YK9Q2RE7S574HF6Y616AJ2N9CF6Z';
+export const CONTRACT_NAME = 'lumino-stx';
 
 // Network constants
 export const NETWORKS = {
@@ -10,7 +14,7 @@ export const NETWORKS = {
 
 // Currency constants
 export const CURRENCIES = {
-  SBTC: 'SBTC'
+  STX: 'STX'
 } as const;
 
 // Payment status constants

@@ -1,316 +1,248 @@
-# @lumino/sbtc-sdk
+# @lumino/stx-sdk
 
-> React SDK for Lumino sBTC Payment Gateway - The Stripe for sBTC
-
-Accept Bitcoin payments as easily as Stripe with sBTC on the Stacks blockchain.
+React SDK for Lumino STX Payment Gateway - The Stripe for STX payments on Stacks blockchain.
 
 ## Installation
 
 ```bash
-npm install @lumino/sbtc-sdk
+npm install @lumino/stx-sdk @stacks/connect @stacks/network @stacks/transactions
 ```
 
 ## Quick Start
 
-### 1. Get Your API Keys
+```tsx
+import { STXPayment } from '@lumino/stx-sdk';
 
-Sign up at [lumino-sbtc-gateway.vercel.app](https://lumino-sbtc-gateway.vercel.app) to get your API keys:
-
-```bash
-curl -X POST https://lumino-sbtc-gateway.vercel.app/api/merchants/signup \
-  -H "Content-Type: application/json" \
-  -d '{
-    "email": "merchant@example.com",
-    "businessName": "My Business", 
-    "stacksAddress": "ST2T5QMZ2AS5N2P6V0S51EVYVKV32QD44DR9T3FRR"
-  }'
-```
-
-### 2. Install and Use
-
-```jsx
-import { LuminoCheckout } from '@lumino/sbtc-sdk';
-
-function CheckoutPage() {
+function App() {
   return (
-    <LuminoCheckout
-      apiKey="pk_live_your_publishable_key"
-      amount={1000000} // 0.01 sBTC (amounts in satoshis)
-      description="Premium Plan Subscription"
-      onSuccess={(result) => {
-        console.log('Payment successful!', result);
-        // Redirect to success page
+    <STXPayment
+      apiKey="your_lumino_api_key"
+      amount={1000000} // 1 STX in microSTX
+      description="Payment for premium service"
+      onSuccess={(paymentId, txId) => {
+        console.log('Payment successful!', { paymentId, txId });
       }}
       onError={(error) => {
         console.error('Payment failed:', error);
-        // Show error message
       }}
     />
   );
 }
 ```
 
-## API Reference
+## Getting Your API Key
 
-### `<LuminoCheckout>`
+1. Visit [Lumino Dashboard](https://lumino-stx-gateway.vercel.app)
+2. Connect your Stacks wallet
+3. Copy your API key from the dashboard
 
-The main payment component for accepting sBTC payments.
+## Component Props
 
-#### Props
+### STXPayment
 
 | Prop | Type | Required | Description |
 |------|------|----------|-------------|
-| `apiKey` | string | ✅ | Your publishable API key (starts with `pk_`) |
-| `amount` | number | ✅ | Payment amount in satoshis (1 sBTC = 100,000,000 satoshis) |
-| `description` | string | ✅ | Description of the payment |
-| `metadata` | object | ❌ | Additional data to attach to the payment |
-| `clientReferenceId` | string | ❌ | Your internal reference ID for this payment |
-| `successUrl` | string | ❌ | URL to redirect to after successful payment |
-| `cancelUrl` | string | ❌ | URL to redirect to if payment is cancelled |
-| `onSuccess` | function | ❌ | Callback fired on successful payment |
-| `onError` | function | ❌ | Callback fired on payment error |
-| `onCancel` | function | ❌ | Callback fired if payment is cancelled |
-| `className` | string | ❌ | CSS class name for styling |
-| `children` | ReactNode | ❌ | Custom button content (renders as clickable element) |
-
-### `LuminoClient`
-
-Low-level client for API interactions.
-
-```javascript
-import { LuminoClient } from '@lumino/sbtc-sdk';
-
-const client = new LuminoClient({
-  apiKey: 'sk_live_your_secret_key' // Use secret key for server-side
-});
-
-// Create hosted checkout session
-const session = await client.createCheckoutSession({
-  amount: 1000000,
-  description: 'Premium Plan',
-  success_url: 'https://yoursite.com/success',
-  cancel_url: 'https://yoursite.com/cancel'
-});
-
-// Redirect user to session.url
-window.location.href = session.url;
-```
+| `apiKey` | `string` | ✅ | Your Lumino API key (starts with `lum_`) |
+| `amount` | `number` | ✅ | Payment amount in microSTX (1 STX = 1,000,000 microSTX) |
+| `description` | `string` | ❌ | Payment description (default: "STX Payment") |
+| `onSuccess` | `(paymentId: number, txId: string) => void` | ❌ | Called when payment succeeds |
+| `onError` | `(error: string) => void` | ❌ | Called when payment fails |
+| `onConnect` | `(address: string) => void` | ❌ | Called when wallet connects |
+| `className` | `string` | ❌ | CSS class for styling |
+| `children` | `ReactNode` | ❌ | Custom render content |
 
 ## Examples
 
-### Basic Payment Button
+### Basic Payment
 
-```jsx
-import { LuminoCheckout } from '@lumino/sbtc-sdk';
-
-function PaymentButton() {
-  return (
-    <LuminoCheckout
-      apiKey="pk_live_abc123"
-      amount={5000000} // 0.05 sBTC
-      description="Digital Product"
-      onSuccess={(result) => {
-        alert(`Payment successful! ID: ${result.paymentId}`);
-      }}
-    />
-  );
-}
+```tsx
+<STXPayment
+  apiKey="lum_7c335cb6d51ae8041d31a9e8a48b9f65"
+  amount={1000000} // 1 STX
+  description="Premium subscription"
+  onSuccess={(paymentId, txId) => {
+    // Handle successful payment
+    window.location.href = '/success';
+  }}
+  onError={(error) => {
+    // Handle payment error
+    alert(`Payment failed: ${error}`);
+  }}
+/>
 ```
 
-### Custom Styled Button
+### Custom Button
 
-```jsx
-import { LuminoCheckout } from '@lumino/sbtc-sdk';
-
-function CustomPaymentButton() {
-  return (
-    <LuminoCheckout
-      apiKey="pk_live_abc123"
-      amount={2500000} // 0.025 sBTC  
-      description="Premium Feature"
-      className="my-payment-button"
-    >
-      <div className="custom-button">
-        🚀 Unlock Premium Features
-        <span className="price">0.025 sBTC</span>
-      </div>
-    </LuminoCheckout>
-  );
-}
+```tsx
+<STXPayment
+  apiKey="lum_7c335cb6d51ae8041d31a9e8a48b9f65"
+  amount={2500000} // 2.5 STX
+  description="Custom payment"
+>
+  <button className="my-custom-button">
+    Pay 2.5 STX
+  </button>
+</STXPayment>
 ```
 
-### Server-side Checkout Session
+### With Styling
 
-```javascript
-// Server-side (Node.js, Next.js API route, etc.)
-import { LuminoClient } from '@lumino/sbtc-sdk';
+```tsx
+<STXPayment
+  apiKey="lum_7c335cb6d51ae8041d31a9e8a48b9f65"
+  amount={500000} // 0.5 STX
+  description="Styled payment"
+  className="w-full max-w-md mx-auto"
+  onSuccess={(paymentId, txId) => {
+    console.log('Payment completed:', paymentId);
+  }}
+/>
+```
+
+## Amount Conversion
+
+STX amounts are specified in microSTX (1 STX = 1,000,000 microSTX):
+
+```tsx
+// 0.1 STX
+amount={100000}
+
+// 1 STX  
+amount={1000000}
+
+// 2.5 STX
+amount={2500000}
+
+// 10 STX
+amount={10000000}
+```
+
+## Utility Classes
+
+### LuminoClient
+
+For advanced usage, you can use the `LuminoClient` class:
+
+```tsx
+import { LuminoClient } from '@lumino/stx-sdk';
 
 const client = new LuminoClient({
-  apiKey: process.env.LUMINO_SECRET_KEY
+  apiKey: 'your_api_key',
+  baseUrl: 'https://lumino-stx-gateway.vercel.app', // optional
+  testMode: true // optional
 });
 
-// Create checkout session
-app.post('/create-checkout', async (req, res) => {
-  try {
-    const session = await client.createCheckoutSession({
-      amount: req.body.amount,
-      description: req.body.description,
-      success_url: 'https://yoursite.com/success',
-      cancel_url: 'https://yoursite.com/cancel',
-      client_reference_id: req.body.orderId
-    });
-    
-    res.json({ url: session.url });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
+// Validate API key
+const validation = await client.validateApiKey();
+
+// Get payment data
+const payments = await client.getPayments();
+
+// Get contract info
+const contractInfo = await client.getContractInfo();
+
+// Get stats
+const stats = await client.getStats();
 ```
 
-### Dynamic Pricing
+### LuminoProvider
 
-```jsx
-import { LuminoCheckout } from '@lumino/sbtc-sdk';
-import { useState } from 'react';
+For app-wide configuration:
 
-function PricingPage() {
-  const [selectedPlan, setSelectedPlan] = useState('basic');
-  
-  const plans = {
-    basic: { amount: 1000000, description: 'Basic Plan - 1 month' },
-    premium: { amount: 5000000, description: 'Premium Plan - 1 month' },
-    enterprise: { amount: 10000000, description: 'Enterprise Plan - 1 month' }
-  };
+```tsx
+import { LuminoProvider } from '@lumino/stx-sdk';
 
+function App() {
   return (
-    <div>
-      <select onChange={(e) => setSelectedPlan(e.target.value)}>
-        <option value="basic">Basic - 0.01 sBTC</option>
-        <option value="premium">Premium - 0.05 sBTC</option>
-        <option value="enterprise">Enterprise - 0.1 sBTC</option>
-      </select>
-      
-      <LuminoCheckout
-        apiKey="pk_live_abc123"
-        amount={plans[selectedPlan].amount}
-        description={plans[selectedPlan].description}
-        metadata={{ plan: selectedPlan }}
-        onSuccess={(result) => {
-          // Handle successful payment
-          console.log('Plan activated:', selectedPlan);
-        }}
-      />
-    </div>
+    <LuminoProvider config={{ apiKey: 'your_api_key' }}>
+      {/* Your app components */}
+    </LuminoProvider>
   );
 }
-```
-
-## Environment Setup
-
-### Development (Testnet)
-
-```javascript
-import { LuminoClient } from '@lumino/sbtc-sdk';
-
-const client = new LuminoClient({
-  apiKey: 'pk_test_your_test_key',
-  baseUrl: 'http://localhost:3000', // Local development
-  testMode: true
-});
-```
-
-### Production (Mainnet)
-
-```javascript
-import { LuminoClient } from '@lumino/sbtc-sdk';
-
-const client = new LuminoClient({
-  apiKey: 'pk_live_your_live_key',
-  baseUrl: 'https://lumino-sbtc-gateway.vercel.app',
-  testMode: false
-});
-```
-
-## Error Handling
-
-```jsx
-import { LuminoCheckout } from '@lumino/sbtc-sdk';
-
-function PaymentWithErrorHandling() {
-  const handlePaymentError = (error) => {
-    switch (error) {
-      case 'Insufficient balance':
-        alert('Please add more sBTC to your wallet');
-        break;
-      case 'User cancelled':
-        // Handle cancellation
-        break;
-      default:
-        alert(`Payment failed: ${error}`);
-    }
-  };
-
-  return (
-    <LuminoCheckout
-      apiKey="pk_live_abc123"
-      amount={1000000}
-      description="Test Payment"
-      onError={handlePaymentError}
-    />
-  );
-}
-```
-
-## Webhooks
-
-Listen for payment events on your server:
-
-```javascript
-// Example webhook handler
-app.post('/webhooks/payment-confirmed', (req, res) => {
-  const { 
-    paymentId, 
-    transactionId, 
-    amount, 
-    status,
-    client_reference_id 
-  } = req.body;
-  
-  if (status === 'succeeded') {
-    // Payment was successful
-    // Update your database, send confirmation email, etc.
-    console.log(`Payment ${paymentId} succeeded for ${amount} satoshis`);
-  }
-  
-  res.status(200).json({ received: true });
-});
 ```
 
 ## TypeScript Support
 
-Full TypeScript support included:
+The SDK is fully typed with TypeScript:
 
-```typescript
-import { LuminoCheckout, PaymentResult, LuminoConfig } from '@lumino/sbtc-sdk';
+```tsx
+import type { 
+  STXPaymentProps, 
+  PaymentResult, 
+  PaymentIntent,
+  ApiKeyValidationResponse 
+} from '@lumino/stx-sdk';
+```
 
-const handleSuccess = (result: PaymentResult) => {
-  console.log('Payment ID:', result.paymentId);
-  console.log('Transaction ID:', result.transactionId);
-  console.log('Amount:', result.amount);
-};
+## Network Support
 
-const config: LuminoConfig = {
-  apiKey: 'pk_live_abc123',
-  testMode: false
-};
+Currently supports:
+- ✅ **Stacks Testnet** (default)
+- 🔄 **Stacks Mainnet** (coming soon)
+
+## Requirements
+
+- React 16.8+
+- Stacks wallet (Leather, Hiro, etc.)
+- Valid Lumino API key
+
+## Error Handling
+
+The component handles various error scenarios:
+
+```tsx
+<STXPayment
+  apiKey="invalid_key"
+  amount={1000000}
+  onError={(error) => {
+    switch (error) {
+      case 'Invalid API key':
+        // Handle invalid API key
+        break;
+      case 'Failed to connect wallet':
+        // Handle wallet connection issues
+        break;
+      case 'Payment failed':
+        // Handle payment failures
+        break;
+      default:
+        // Handle other errors
+    }
+  }}
+/>
+```
+
+## Development
+
+```bash
+# Clone the repository
+git clone https://github.com/your-org/lumino-stx-gateway
+
+# Install dependencies
+cd sdk
+npm install
+
+# Build the package
+npm run build
+
+# Link for local development
+npm link
+
+# In your test project
+npm link @lumino/stx-sdk
 ```
 
 ## Support
 
-- 📖 [Documentation](https://lumino-sbtc-gateway.vercel.app/docs)
-- 🐛 [Issues](https://github.com/your-org/lumino-sbtc-gateway/issues)  
+- 📚 [Documentation](https://lumino-stx-gateway.vercel.app/docs)
+- 🎮 [Playground](https://lumino-stx-gateway.vercel.app/playground)
 - 💬 [Discord](https://discord.gg/stacks)
+- 🐛 [Issues](https://github.com/your-org/lumino-stx-gateway/issues)
 
 ## License
 
-MIT
+MIT License - see [LICENSE](LICENSE) file for details.
+
+---
+
+Built with ❤️ for the Stacks ecosystem

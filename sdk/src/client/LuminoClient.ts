@@ -1,4 +1,4 @@
-import type { LuminoConfig, CheckoutSession, CreateCheckoutSessionRequest } from '../types';
+import type { LuminoConfig, ApiKeyValidationResponse } from '../types';
 import { DEFAULT_BASE_URL } from '../utils/constants';
 
 export class LuminoClient {
@@ -15,61 +15,51 @@ export class LuminoClient {
       throw new Error('API key is required');
     }
 
-    if (!this.config.apiKey.startsWith('pk_') && !this.config.apiKey.startsWith('sk_')) {
-      throw new Error('Invalid API key format. Must start with pk_ or sk_');
+    if (!this.config.apiKey.startsWith('lum_')) {
+      throw new Error('Invalid API key format. Must start with lum_');
     }
   }
 
-  async createCheckoutSession(request: CreateCheckoutSessionRequest): Promise<CheckoutSession> {
-    const response = await this.makeRequest('/api/checkout/sessions', {
+  async validateApiKey(): Promise<ApiKeyValidationResponse> {
+    const response = await this.makeRequest('/api/auth', {
       method: 'POST',
-      body: JSON.stringify(request)
+      body: JSON.stringify({ apiKey: this.config.apiKey })
     });
-
-    if (!response.success) {
-      throw new Error(response.error || 'Failed to create checkout session');
-    }
 
     return response;
   }
 
-  async getCheckoutSession(sessionId: string): Promise<CheckoutSession> {
-    const response = await this.makeRequest(`/api/checkout/sessions/${sessionId}`, {
-      method: 'GET'
-    });
-
-    if (!response.success) {
-      throw new Error(response.error || 'Failed to retrieve checkout session');
-    }
-
-    return response;
-  }
-
-  async createPayment(request: {
-    amount: number;
-    description: string;
-    clientReference: string;
-    metadata?: string;
-  }) {
+  async getPayments() {
     const response = await this.makeRequest('/api/payments', {
-      method: 'POST',
-      body: JSON.stringify(request)
+      method: 'GET'
     });
 
     if (!response.success) {
-      throw new Error(response.error || 'Failed to create payment');
+      throw new Error(response.error || 'Failed to retrieve payments');
     }
 
     return response;
   }
 
-  async getPayment(reference: string) {
-    const response = await this.makeRequest(`/api/payments?reference=${encodeURIComponent(reference)}`, {
+  async getContractInfo() {
+    const response = await this.makeRequest('/api/contract', {
       method: 'GET'
     });
 
     if (!response.success) {
-      throw new Error(response.error || 'Failed to retrieve payment');
+      throw new Error(response.error || 'Failed to retrieve contract info');
+    }
+
+    return response;
+  }
+
+  async getStats() {
+    const response = await this.makeRequest('/api/stats', {
+      method: 'GET'
+    });
+
+    if (!response.success) {
+      throw new Error(response.error || 'Failed to retrieve stats');
     }
 
     return response;
@@ -80,7 +70,6 @@ export class LuminoClient {
     
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${this.config.apiKey}`,
       ...((options.headers as Record<string, string>) || {})
     };
 

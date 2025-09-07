@@ -4,47 +4,39 @@ export interface LuminoConfig {
   testMode?: boolean;
 }
 
-export interface LuminoCheckoutProps {
+export interface STXPaymentProps {
   apiKey: string;
   amount: number;
-  description: string;
-  metadata?: Record<string, any>;
-  clientReferenceId?: string;
-  successUrl?: string;
-  cancelUrl?: string;
-  onSuccess?: (result: PaymentResult) => void;
+  description?: string;
+  onSuccess?: (paymentId: number, transactionId: string) => void;
   onError?: (error: string) => void;
-  onCancel?: () => void;
+  onConnect?: (address: string) => void;
   className?: string;
   children?: React.ReactNode;
 }
 
 export interface PaymentResult {
-  paymentId: string;
-  transactionId?: string;
+  paymentId: number;
+  transactionId: string;
   amount: number;
-  currency: string;
+  currency: 'STX';
   status: 'succeeded' | 'processing';
 }
 
-export interface CheckoutSession {
-  id: string;
-  url: string;
+export interface PaymentIntent {
+  id: number;
+  merchant: string;
   amount: number;
   currency: string;
   description: string;
-  status: 'open' | 'complete' | 'expired';
-  expires_at: string;
-  created: string;
-  test_mode: boolean;
+  status: string;
+  createdAt: string;
+  processedAt?: string;
+  metadata: string;
 }
 
-export interface CreateCheckoutSessionRequest {
-  amount: number;
-  description: string;
-  currency?: string;
-  metadata?: string;
-  client_reference_id?: string;
-  success_url?: string;
-  cancel_url?: string;
+export interface ApiKeyValidationResponse {
+  success: boolean;
+  walletAddress?: string;
+  error?: string;
 }

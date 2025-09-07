@@ -1,13 +1,14 @@
 // Export main components
-export { LuminoCheckout } from './components/LuminoCheckout';
+export { STXPayment } from './components/STXPayment';
 export { LuminoProvider } from './components/LuminoProvider';
 
 // Export types
 export type { 
-  LuminoCheckoutProps, 
+  STXPaymentProps, 
   LuminoConfig, 
   PaymentResult,
-  CheckoutSession
+  PaymentIntent,
+  ApiKeyValidationResponse
 } from './types';
 
 // Export utilities
