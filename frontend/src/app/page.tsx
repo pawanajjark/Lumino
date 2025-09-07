@@ -75,18 +75,24 @@ export default function Home() {
                 Docs
               </Link>
               <Link 
+                href="/playground"
+                className="text-gray-600 hover:text-gray-900 font-medium"
+              >
+                Playground
+              </Link>
+              <Link 
                 href="/contract-test"
                 className="text-gray-600 hover:text-gray-900 font-medium"
               >
                 Test
               </Link>
               {isConnected && (
-              <Link 
-                href="/dashboard"
+                <Link 
+                  href="/dashboard"
                   className="text-gray-600 hover:text-gray-900 font-medium"
-              >
-                Dashboard
-              </Link>
+                >
+                  Dashboard
+                </Link>
               )}
             </div>
           </div>
