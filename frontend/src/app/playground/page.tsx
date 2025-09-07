@@ -1,11 +1,13 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
 import STXPayment from '@/components/STXPayment';
 
 export default function PlaygroundPage() {
   const [apiKey, setApiKey] = useState('lum_demo_key_for_testing');
-  const [amount, setAmount] = useState(5000000); // 5 STX in microSTX
+  const [amount, setAmount] = useState(50000000); // 50 STX in microSTX (500 tokens)
   const [description, setDescription] = useState('Premium Plan Subscription');
   const [codeString, setCodeString] = useState('');
 
@@ -16,12 +18,12 @@ export default function PlaygroundPage() {
 function MyApp() {
   const handleSuccess = (paymentId, transactionId) => {
     console.log('Payment successful!', { paymentId, transactionId });
-    // Handle successful payment
+    // Handle successful payment - redirect, update UI, etc.
   };
 
   const handleError = (error) => {
     console.error('Payment failed:', error);
-    // Handle payment error
+    // Handle payment error - show retry options, etc.
   };
 
   const handleConnect = (address) => {
@@ -47,63 +49,107 @@ function MyApp() {
     return (microSTX / 1000000).toFixed(6);
   };
 
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    // Create a nice toast notification
+    const toast = document.createElement('div');
+    toast.className = 'fixed top-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg z-50';
+    toast.textContent = 'Copied to clipboard!';
+    document.body.appendChild(toast);
+    setTimeout(() => document.body.removeChild(toast), 2000);
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+      {/* Animated Background */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
+        <div className="absolute top-3/4 left-1/2 w-64 h-64 bg-pink-500/10 rounded-full blur-3xl animate-pulse delay-2000"></div>
+      </div>
+
       {/* Header */}
-      <header className="bg-white shadow-sm border-b">
+      <header className="relative z-10 bg-black/20 backdrop-blur-md border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">Lumino Playground</h1>
-              <p className="text-gray-600 mt-1">Test the STX Payment component with live code editing</p>
+            <div className="flex items-center space-x-4">
+              <Link 
+                href="/"
+                className="text-gray-300 hover:text-white transition-colors font-medium"
+              >
+                ← Back to Home
+              </Link>
+              <div className="flex items-center space-x-3">
+                <Image 
+                  src="/logo.png" 
+                  alt="Lumino Logo" 
+                  width={48} 
+                  height={48} 
+                  className="rounded-xl"
+                />
+                <div>
+                  <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
+                    Lumino Playground
+                  </h1>
+                  <p className="text-purple-300">Test the STX Payment component with live code editing</p>
+                </div>
+              </div>
             </div>
             <div className="flex items-center space-x-4">
-              <a
+              <Link
                 href="/dashboard"
-                className="text-gray-600 hover:text-gray-900 font-medium"
+                className="text-gray-300 hover:text-white font-medium transition-colors"
               >
                 Dashboard
-              </a>
-              <a
+              </Link>
+              <Link
                 href="/docs"
-                className="text-gray-600 hover:text-gray-900 font-medium"
+                className="text-gray-300 hover:text-white font-medium transition-colors"
               >
                 Docs
-              </a>
+              </Link>
+              <Link
+                href="/contract-test"
+                className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-4 py-2 rounded-lg font-medium hover:from-purple-600 hover:to-pink-600 transition-all"
+              >
+                Live Demo
+              </Link>
             </div>
           </div>
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           
           {/* Left Side - Configuration & Code */}
           <div className="space-y-6">
             
             {/* Configuration Panel */}
-            <div className="bg-white rounded-lg shadow border p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Configuration</h2>
+            <div className="bg-white/10 backdrop-blur-md rounded-xl border border-white/20 p-6">
+              <h2 className="text-2xl font-bold text-white mb-6 flex items-center">
+                ⚙️ Configuration
+              </h2>
               
-              <div className="space-y-4">
+              <div className="space-y-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
                     API Key
                   </label>
                   <input
                     type="text"
                     value={apiKey}
                     onChange={(e) => setApiKey(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-mono text-sm"
+                    className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 font-mono text-sm text-white placeholder-gray-400"
                     placeholder="Enter your API key..."
                   />
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-gray-400 mt-1">
                     Get your API key from the dashboard after connecting your wallet
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
                     Amount (in microSTX)
                   </label>
                   <div className="flex space-x-2">
@@ -111,44 +157,44 @@ function MyApp() {
                       type="number"
                       value={amount}
                       onChange={(e) => setAmount(parseInt(e.target.value) || 0)}
-                      className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                      placeholder="5000000"
+                      className="flex-1 px-3 py-2 bg-white/10 border border-white/20 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-white placeholder-gray-400"
+                      placeholder="50000000"
                     />
-                    <div className="flex items-center px-3 py-2 bg-gray-100 border border-gray-300 rounded-lg text-sm text-gray-600">
+                    <div className="flex items-center px-3 py-2 bg-purple-500/20 border border-purple-500/30 rounded-lg text-sm text-purple-300">
                       = {formatSTX(amount)} STX
                     </div>
                   </div>
-                  <div className="flex space-x-2 mt-2">
-                    <button
-                      onClick={() => setAmount(1000000)}
-                      className="px-3 py-1 text-xs bg-gray-100 hover:bg-gray-200 rounded border"
-                    >
-                      1 STX
-                    </button>
-                    <button
-                      onClick={() => setAmount(5000000)}
-                      className="px-3 py-1 text-xs bg-gray-100 hover:bg-gray-200 rounded border"
-                    >
-                      5 STX
-                    </button>
+                  <div className="flex flex-wrap gap-2 mt-3">
                     <button
                       onClick={() => setAmount(10000000)}
-                      className="px-3 py-1 text-xs bg-gray-100 hover:bg-gray-200 rounded border"
+                      className="px-3 py-1 text-xs bg-white/10 hover:bg-white/20 text-white rounded border border-white/20 transition-all"
                     >
                       10 STX
+                    </button>
+                    <button
+                      onClick={() => setAmount(50000000)}
+                      className="px-3 py-1 text-xs bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 rounded border border-purple-500/30 transition-all"
+                    >
+                      50 STX (500 tokens)
+                    </button>
+                    <button
+                      onClick={() => setAmount(100000000)}
+                      className="px-3 py-1 text-xs bg-white/10 hover:bg-white/20 text-white rounded border border-white/20 transition-all"
+                    >
+                      100 STX
                     </button>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
                     Description
                   </label>
                   <input
                     type="text"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-white placeholder-gray-400"
                     placeholder="Payment description..."
                   />
                 </div>
@@ -156,41 +202,61 @@ function MyApp() {
             </div>
 
             {/* Code Display */}
-            <div className="bg-white rounded-lg shadow border">
-              <div className="flex items-center justify-between px-6 py-4 border-b">
-                <h2 className="text-xl font-semibold text-gray-900">React Code</h2>
+            <div className="bg-white/10 backdrop-blur-md rounded-xl border border-white/20">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-white/20">
+                <h2 className="text-2xl font-bold text-white flex items-center">
+                  💻 React Code
+                </h2>
                 <button
-                  onClick={() => navigator.clipboard.writeText(codeString)}
-                  className="flex items-center space-x-2 px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 rounded border"
+                  onClick={() => copyToClipboard(codeString)}
+                  className="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white rounded-lg transition-all text-sm font-medium"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                   </svg>
-                  <span>Copy</span>
+                  <span>Copy Code</span>
                 </button>
               </div>
               <div className="p-6">
-                <pre className="bg-gray-900 text-gray-100 p-4 rounded-lg overflow-x-auto text-sm">
+                <pre className="bg-black/40 text-purple-300 p-4 rounded-lg overflow-x-auto text-sm border border-white/20">
                   <code>{codeString}</code>
                 </pre>
               </div>
             </div>
 
             {/* Installation Instructions */}
-            <div className="bg-white rounded-lg shadow border p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">Installation</h2>
-              <div className="space-y-3">
+            <div className="bg-white/10 backdrop-blur-md rounded-xl border border-white/20 p-6">
+              <h2 className="text-2xl font-bold text-white mb-6 flex items-center">
+                📦 Installation
+              </h2>
+              <div className="space-y-4">
                 <div>
-                  <p className="text-sm text-gray-600 mb-2">Install the package:</p>
-                  <pre className="bg-gray-900 text-gray-100 p-3 rounded text-sm">
-                    <code>npm install @lumino/react</code>
-                  </pre>
+                  <p className="text-sm text-gray-300 mb-2">Install the package:</p>
+                  <div className="flex items-center justify-between bg-black/40 p-3 rounded border border-white/20">
+                    <code className="text-green-400 text-sm">npm install @lumino/react</code>
+                    <button
+                      onClick={() => copyToClipboard('npm install @lumino/react')}
+                      className="p-1 text-gray-400 hover:text-white transition-colors"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                      </svg>
+                    </button>
+                  </div>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-600 mb-2">Import and use:</p>
-                  <pre className="bg-gray-900 text-gray-100 p-3 rounded text-sm">
-                    <code>import &#123; STXPayment &#125; from '@lumino/react';</code>
-                  </pre>
+                  <p className="text-sm text-gray-300 mb-2">Import and use:</p>
+                  <div className="flex items-center justify-between bg-black/40 p-3 rounded border border-white/20">
+                    <code className="text-blue-400 text-sm">import &#123; STXPayment &#125; from '@lumino/react';</code>
+                    <button
+                      onClick={() => copyToClipboard("import { STXPayment } from '@lumino/react';")}
+                      className="p-1 text-gray-400 hover:text-white transition-colors"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                      </svg>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -200,28 +266,30 @@ function MyApp() {
           <div className="space-y-6">
             
             {/* Preview Header */}
-            <div className="bg-white rounded-lg shadow border p-6">
-              <h2 className="text-xl font-semibold text-gray-900 mb-2">Live Preview</h2>
-              <p className="text-gray-600 text-sm">
+            <div className="bg-white/10 backdrop-blur-md rounded-xl border border-white/20 p-6">
+              <h2 className="text-2xl font-bold text-white mb-2 flex items-center">
+                🚀 Live Preview
+              </h2>
+              <p className="text-gray-300 text-sm">
                 This is how the component will look in your application. 
                 Connect a testnet wallet to test the full payment flow.
               </p>
             </div>
 
             {/* Component Preview */}
-            <div className="bg-white rounded-lg shadow border p-6">
-              <div className="bg-gray-50 rounded-lg p-8">
+            <div className="bg-white/10 backdrop-blur-md rounded-xl border border-white/20 p-6">
+              <div className="bg-gradient-to-r from-purple-500/10 to-pink-500/10 rounded-lg p-8 border border-purple-500/20">
                 <STXPayment
                   apiKey={apiKey}
                   amount={amount}
                   description={description}
                   onSuccess={(paymentId, transactionId) => {
                     console.log('✅ Payment successful!', { paymentId, transactionId });
-                    alert(`Payment successful! Payment ID: ${paymentId}`);
+                    alert(`🎉 Payment successful! Payment ID: ${paymentId}`);
                   }}
                   onError={(error) => {
                     console.error('❌ Payment failed:', error);
-                    alert(`Payment failed: ${error}`);
+                    alert(`❌ Payment failed: ${error}`);
                   }}
                   onConnect={(address) => {
                     console.log('🔗 Wallet connected:', address);
@@ -231,74 +299,78 @@ function MyApp() {
             </div>
 
             {/* Event Log */}
-            <div className="bg-white rounded-lg shadow border p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Event Callbacks</h3>
-              <div className="space-y-2 text-sm">
-                <div className="flex items-start space-x-2">
-                  <span className="bg-green-100 text-green-800 px-2 py-1 rounded text-xs font-mono">onSuccess</span>
-                  <span className="text-gray-600">Called when payment completes successfully</span>
+            <div className="bg-white/10 backdrop-blur-md rounded-xl border border-white/20 p-6">
+              <h3 className="text-xl font-bold text-white mb-4 flex items-center">
+                📋 Event Callbacks
+              </h3>
+              <div className="space-y-3 text-sm">
+                <div className="flex items-start space-x-3">
+                  <span className="bg-green-500/20 text-green-300 px-3 py-1 rounded-full text-xs font-mono border border-green-500/30">onSuccess</span>
+                  <span className="text-gray-300">Called when payment completes successfully</span>
                 </div>
-                <div className="flex items-start space-x-2">
-                  <span className="bg-red-100 text-red-800 px-2 py-1 rounded text-xs font-mono">onError</span>
-                  <span className="text-gray-600">Called when payment fails or encounters an error</span>
+                <div className="flex items-start space-x-3">
+                  <span className="bg-red-500/20 text-red-300 px-3 py-1 rounded-full text-xs font-mono border border-red-500/30">onError</span>
+                  <span className="text-gray-300">Called when payment fails or encounters an error</span>
                 </div>
-                <div className="flex items-start space-x-2">
-                  <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-mono">onConnect</span>
-                  <span className="text-gray-600">Called when user connects their wallet</span>
+                <div className="flex items-start space-x-3">
+                  <span className="bg-blue-500/20 text-blue-300 px-3 py-1 rounded-full text-xs font-mono border border-blue-500/30">onConnect</span>
+                  <span className="text-gray-300">Called when user connects their wallet</span>
                 </div>
               </div>
-              <div className="mt-4 p-3 bg-gray-50 rounded border">
-                <p className="text-xs text-gray-600">
+              <div className="mt-4 p-4 bg-gradient-to-r from-yellow-500/10 to-orange-500/10 rounded-lg border border-yellow-500/20">
+                <p className="text-sm text-yellow-300">
                   💡 <strong>Tip:</strong> Open your browser's developer console to see the event logs when testing the component.
                 </p>
               </div>
             </div>
 
             {/* Props Documentation */}
-            <div className="bg-white rounded-lg shadow border p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Props</h3>
-              <div className="space-y-3 text-sm">
-                <div className="border-b pb-2">
-                  <div className="flex items-center space-x-2 mb-1">
-                    <code className="bg-gray-100 px-2 py-1 rounded text-xs">apiKey</code>
-                    <span className="text-red-600 text-xs">required</span>
+            <div className="bg-white/10 backdrop-blur-md rounded-xl border border-white/20 p-6">
+              <h3 className="text-xl font-bold text-white mb-4 flex items-center">
+                📖 Props Documentation
+              </h3>
+              <div className="space-y-4 text-sm">
+                <div className="border-b border-white/10 pb-3">
+                  <div className="flex items-center space-x-2 mb-2">
+                    <code className="bg-purple-500/20 text-purple-300 px-2 py-1 rounded text-xs border border-purple-500/30">apiKey</code>
+                    <span className="text-red-400 text-xs font-medium">required</span>
                   </div>
-                  <p className="text-gray-600">Your Lumino API key (get from dashboard)</p>
+                  <p className="text-gray-300">Your Lumino API key (get from dashboard)</p>
                 </div>
-                <div className="border-b pb-2">
-                  <div className="flex items-center space-x-2 mb-1">
-                    <code className="bg-gray-100 px-2 py-1 rounded text-xs">amount</code>
-                    <span className="text-red-600 text-xs">required</span>
+                <div className="border-b border-white/10 pb-3">
+                  <div className="flex items-center space-x-2 mb-2">
+                    <code className="bg-purple-500/20 text-purple-300 px-2 py-1 rounded text-xs border border-purple-500/30">amount</code>
+                    <span className="text-red-400 text-xs font-medium">required</span>
                   </div>
-                  <p className="text-gray-600">Payment amount in microSTX (1 STX = 1,000,000 microSTX)</p>
+                  <p className="text-gray-300">Payment amount in microSTX (1 STX = 1,000,000 microSTX)</p>
                 </div>
-                <div className="border-b pb-2">
-                  <div className="flex items-center space-x-2 mb-1">
-                    <code className="bg-gray-100 px-2 py-1 rounded text-xs">description</code>
-                    <span className="text-red-600 text-xs">required</span>
+                <div className="border-b border-white/10 pb-3">
+                  <div className="flex items-center space-x-2 mb-2">
+                    <code className="bg-purple-500/20 text-purple-300 px-2 py-1 rounded text-xs border border-purple-500/30">description</code>
+                    <span className="text-red-400 text-xs font-medium">required</span>
                   </div>
-                  <p className="text-gray-600">Description of what the payment is for</p>
+                  <p className="text-gray-300">Description of what the payment is for</p>
                 </div>
-                <div className="border-b pb-2">
-                  <div className="flex items-center space-x-2 mb-1">
-                    <code className="bg-gray-100 px-2 py-1 rounded text-xs">onSuccess</code>
+                <div className="border-b border-white/10 pb-3">
+                  <div className="flex items-center space-x-2 mb-2">
+                    <code className="bg-gray-500/20 text-gray-300 px-2 py-1 rounded text-xs border border-gray-500/30">onSuccess</code>
                     <span className="text-gray-500 text-xs">optional</span>
                   </div>
-                  <p className="text-gray-600">Callback function called on successful payment</p>
+                  <p className="text-gray-300">Callback function called on successful payment</p>
                 </div>
-                <div className="border-b pb-2">
-                  <div className="flex items-center space-x-2 mb-1">
-                    <code className="bg-gray-100 px-2 py-1 rounded text-xs">onError</code>
+                <div className="border-b border-white/10 pb-3">
+                  <div className="flex items-center space-x-2 mb-2">
+                    <code className="bg-gray-500/20 text-gray-300 px-2 py-1 rounded text-xs border border-gray-500/30">onError</code>
                     <span className="text-gray-500 text-xs">optional</span>
                   </div>
-                  <p className="text-gray-600">Callback function called on payment error</p>
+                  <p className="text-gray-300">Callback function called on payment error</p>
                 </div>
                 <div>
-                  <div className="flex items-center space-x-2 mb-1">
-                    <code className="bg-gray-100 px-2 py-1 rounded text-xs">onConnect</code>
+                  <div className="flex items-center space-x-2 mb-2">
+                    <code className="bg-gray-500/20 text-gray-300 px-2 py-1 rounded text-xs border border-gray-500/30">onConnect</code>
                     <span className="text-gray-500 text-xs">optional</span>
                   </div>
-                  <p className="text-gray-600">Callback function called when wallet connects</p>
+                  <p className="text-gray-300">Callback function called when wallet connects</p>
                 </div>
               </div>
             </div>
