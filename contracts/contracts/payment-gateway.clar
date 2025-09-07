@@ -1,7 +1,6 @@
-
-;; title: payment-gateway
+;; title: payment-gateway-stx
 ;; version: 1.0.0
-;; summary: sBTC Payment Gateway - Stripe-like payment processing for sBTC
+;; summary: STX Payment Gateway - Stripe-like payment processing for STX
 ;; description: A payment gateway that allows merchants to accept sBTC payments with webhook-like callbacks
 
 ;; Constants
@@ -11,12 +10,6 @@
 (define-constant ERR_PAYMENT_NOT_FOUND (err u404))
 (define-constant ERR_PAYMENT_ALREADY_PROCESSED (err u409))
 (define-constant ERR_INSUFFICIENT_BALANCE (err u402))
-
-;; sBTC token contract reference 
-;; For testnet: ST1F7QA2MDF17S807EPA36TSS8AMEFY4KA9TVGWXT.sbtc-token
-;; For simnet/devnet: will resolve to mock-sbtc-token
-;; For mainnet: will resolve to the mainnet sBTC contract
-(define-constant SBTC_TOKEN .mock-sbtc-token)
 
 ;; Data Variables
 (define-data-var next-payment-id uint u1)
@@ -48,6 +41,7 @@
 
 ;; Create a payment intent (similar to Stripe's payment intents)
 (define-public (create-payment-intent 
+  (merchant principal)
   (amount uint) 
   (currency (string-ascii 10))
   (description (string-utf8 256))
@@ -62,14 +56,14 @@
     (begin
       ;; Input validation
       (asserts! (> amount u0) ERR_INVALID_PAYMENT)
-      (asserts! (< amount u1000000000000) ERR_INVALID_PAYMENT) ;; Max 10,000 sBTC
+      (asserts! (< amount u1000000000000) ERR_INVALID_PAYMENT) ;; Max 10,000 STX
       (asserts! (> (len description) u0) ERR_INVALID_PAYMENT)
       (asserts! (> (len client-reference) u0) ERR_INVALID_PAYMENT)
       
       ;; Store the payment intent
       (map-set payments payment-id {
-        merchant: tx-sender,
-        customer: tx-sender, ;; Will be updated when payment is processed
+        merchant: merchant,
+        customer: tx-sender,
         amount: amount,
         currency: currency,
         status: "created",
@@ -80,7 +74,7 @@
       })
       
       ;; Map client reference to payment ID for easy lookup
-      (map-set payment-intents { merchant: tx-sender, client-reference: client-reference } payment-id)
+      (map-set payment-intents { merchant: merchant, client-reference: client-reference } payment-id)
       
       ;; Increment payment ID counter
       (var-set next-payment-id (+ payment-id u1))
@@ -112,12 +106,15 @@
       ;; sBTC contract signature: transfer (amount sender recipient memo)
       ;; These transfers work on testnet/mainnet with real sBTC
       
-      ;; For local testing, we skip actual transfers
-      ;; On testnet/mainnet, uncomment these lines:
-      ;; Platform fee transfer: customer -> contract owner
-      ;; (try! (contract-call? SBTC_TOKEN transfer platform-fee customer (as-contract tx-sender) none))
-      ;; Merchant amount transfer: customer -> merchant  
-      ;; (try! (contract-call? SBTC_TOKEN transfer merchant-amount customer merchant none))
+      ;; sBTC TRANSFERS
+      ;; For TESTNET deployment: using REAL sBTC transfers
+      ;; Platform fee transfer: customer -> contract owner (2.5%)
+      (try! (stx-transfer? platform-fee customer CONTRACT_OWNER))
+      ;; Merchant amount transfer: customer -> merchant (97.5%)
+      (try! (stx-transfer? merchant-amount customer merchant))
+      
+      ;; For SIMNET/LOCAL testing: using mock transfers (commented out for real deployment)
+      ;; (print { message: "Mock transfer - no real sBTC moved", platform-fee: platform-fee, merchant-amount: merchant-amount })
       
       ;; Update payment status
       (map-set payments payment-id (merge payment {
@@ -153,10 +150,13 @@
       (asserts! (is-eq (get status payment) "succeeded") ERR_INVALID_PAYMENT)
       
       ;; Transfer sBTC back to customer (merchant pays the refund)
-      ;; sBTC contract signature: transfer (amount sender recipient memo)
-      ;; For local testing, we skip actual transfers
-      ;; On testnet/mainnet, uncomment this line:
-      ;; (try! (contract-call? SBTC_TOKEN transfer amount merchant customer none))
+      ;; sBTC contract signature: transfer (amount sender recipient memo)  
+      
+      ;; For TESTNET deployment: using REAL sBTC refund
+      (try! (stx-transfer? amount merchant customer))
+      
+      ;; For SIMNET/LOCAL testing: using mock refund (commented out for real deployment)
+      ;; (print { message: "Mock refund - no real sBTC moved", amount: amount })
       
       ;; Update payment status
       (map-set payments payment-id (merge payment {

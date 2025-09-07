@@ -1,0 +1,48 @@
+{
+  "name": "@prism/sbtc-sdk",
+  "version": "1.0.0",
+  "description": "React SDK for Prism sBTC Payment Gateway - The Stripe for sBTC",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "sbtc",
+    "stacks",
+    "bitcoin",
+    "payments",
+    "stripe",
+    "blockchain",
+    "crypto"
+  ],
+  "author": "Prism sBTC Gateway",
+  "license": "MIT",
+  "peerDependencies": {
+    "react": ">=16.8.0",
+    "react-dom": ">=16.8.0"
+  },
+  "dependencies": {
+    "@stacks/connect": "^7.8.1",
+    "@stacks/network": "^6.13.0",
+    "@stacks/transactions": "^6.13.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.0.0",
+    "@types/react-dom": "^18.0.0",
+    "typescript": "^5.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/prism-sbtc-gateway"
+  },
+  "homepage": "https://prism-sbtc-gateway.vercel.app",
+  "bugs": {
+    "url": "https://github.com/your-org/prism-sbtc-gateway/issues"
+  }
+}

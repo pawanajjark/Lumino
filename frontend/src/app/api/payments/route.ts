@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { stringAsciiCV, principalCV, fetchCallReadOnlyFunction, cvToValue, cvToString } from '@stacks/transactions';
 import { STACKS_TESTNET } from '@stacks/network';
+import { AuthMiddleware, authErrorResponse, createAuthenticatedResponse } from '@/lib/auth-middleware';
 
 // Contract configuration - should be moved to environment variables in production
 const CONTRACT_ADDRESS = process.env.CONTRACT_ADDRESS || 'ST2T5QMZ2AS5N2P6V0S51EVYVKV32QD44DR9T3FRR';
@@ -13,12 +14,19 @@ const network = STACKS_TESTNET;
 // POST /api/payments - Create a payment intent
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { amount, currency = 'SBTC', description, metadata, clientReference, merchantAddress } = body;
+    // Authenticate merchant using API key
+    const authResult = AuthMiddleware.requireAnyKey(request);
+    if (!authResult.success) {
+      return authErrorResponse(authResult.error!);
+    }
 
-    if (!amount || !description || !clientReference || !merchantAddress) {
+    const merchant = authResult.merchant!;
+    const body = await request.json();
+    const { amount, currency = 'SBTC', description, metadata, clientReference } = body;
+
+    if (!amount || !description || !clientReference) {
       return NextResponse.json(
-        { error: 'Missing required fields: amount, description, clientReference, merchantAddress' },
+        { error: 'Missing required fields: amount, description, clientReference' },
         { status: 400 }
       );
     }
@@ -45,7 +53,7 @@ export async function POST(request: NextRequest) {
         description,
         metadata: metadata || '',
         clientReference,
-        merchantAddress,
+        merchantAddress: merchant.stacksAddress,
         status: 'pending_creation',
         createdAt: new Date().toISOString(),
       };
@@ -81,7 +89,7 @@ export async function POST(request: NextRequest) {
         description,
         metadata: metadata || '',
         clientReference,
-        merchantAddress,
+        merchantAddress: merchant.stacksAddress,
         status: 'pending_creation',
         createdAt: new Date().toISOString(),
       };
@@ -116,17 +124,23 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// GET /api/payments?reference=xxx&merchant=xxx - Get payment by reference
+// GET /api/payments?reference=xxx - Get payment by reference
 export async function GET(request: NextRequest) {
   try {
+    // Authenticate merchant using API key
+    const authResult = AuthMiddleware.requireAnyKey(request);
+    if (!authResult.success) {
+      return authErrorResponse(authResult.error!);
+    }
+
+    const merchant = authResult.merchant!;
     const searchParams = request.nextUrl.searchParams;
     const reference = searchParams.get('reference');
-    const merchant = searchParams.get('merchant');
     const paymentId = searchParams.get('id');
 
-    if (!reference || !merchant) {
+    if (!reference) {
       return NextResponse.json(
-        { error: 'Missing required parameters: reference, merchant' },
+        { error: 'Missing required parameter: reference' },
         { status: 400 }
       );
     }
@@ -138,7 +152,7 @@ export async function GET(request: NextRequest) {
         contractName: CONTRACT_NAME,
         functionName: 'get-payment-by-reference',
         functionArgs: [
-          principalCV(merchant),
+          principalCV(merchant.stacksAddress),
           stringAsciiCV(reference)
         ],
         network,

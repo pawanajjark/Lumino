@@ -1,213 +1,318 @@
 'use client';
 
-import { useState } from 'react';
-import PaymentWidget from './components/PaymentWidget';
-import PrismBackground from './components/PrismBackground';
-import SpotlightCard from './components/SpotlightCard';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { connect, disconnect, getLocalStorage } from '@stacks/connect';
 
 export default function Home() {
-  const [showDemo, setShowDemo] = useState(false);
+  const [isConnected, setIsConnected] = useState(false);
+  const [userAddress, setUserAddress] = useState('');
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  const handleGetStarted = () => {
-    router.push('/dashboard');
+  useEffect(() => {
+    checkWalletConnection();
+  }, []);
+
+  const checkWalletConnection = async () => {
+    try {
+      const localStorage = getLocalStorage();
+      if (localStorage?.addresses?.stx?.[0]?.address) {
+        const address = localStorage.addresses.stx[0].address;
+        setIsConnected(true);
+        setUserAddress(address);
+        // Auto-redirect to dashboard if already connected
+    // router.push('/dashboard');
+      }
+    } catch (error) {
+      console.error('Error checking wallet connection:', error);
+    }
+  };
+
+  const connectWallet = async () => {
+    try {
+      setLoading(true);
+      
+      const response = await connect({
+        forceWalletSelect: true
+      });
+      
+      if (response?.addresses?.stx?.[0]?.address) {
+        const address = response.addresses.stx[0].address;
+        setIsConnected(true);
+        setUserAddress(address);
+        // Redirect to dashboard immediately after connection
+        router.push('/dashboard');
+      }
+    } catch (error) {
+      console.error('Failed to connect wallet:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 relative overflow-hidden">
-      <PrismBackground />
-      
-      {/* Animated Background Elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-yellow-500/10 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-yellow-400/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
-        <div className="absolute top-3/4 left-3/4 w-64 h-64 bg-yellow-300/10 rounded-full blur-2xl animate-pulse delay-2000"></div>
-      </div>
-      
+    <div className="min-h-screen bg-white">
       {/* Navigation */}
-      <nav className="relative z-10 bg-black/90 backdrop-blur-md border-b border-yellow-500/20">
+      <nav className="bg-white border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
-            <div className="flex items-center">
               <div className="flex items-center space-x-3">
-                <div className="w-8 h-8 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-lg flex items-center justify-center">
-                  <span className="text-black font-bold text-sm">P</span>
+              <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+                <span className="text-white font-bold text-lg">L</span>
                 </div>
                 <div>
-                  <h1 className="text-2xl font-bold text-white bg-gradient-to-r from-yellow-400 to-yellow-600 bg-clip-text text-transparent">Prism</h1>
-                  <span className="text-xs text-gray-400 -mt-1 block">sBTC Gateway</span>
-                </div>
+                <h1 className="text-2xl font-bold text-gray-900">Lumino</h1>
+                <span className="text-xs text-gray-500 -mt-1 block">STX Payment Gateway</span>
               </div>
             </div>
-            <div className="flex space-x-4">
-              <Link 
-                href="/dashboard"
-                className="text-gray-300 hover:text-yellow-400 px-3 py-2 rounded-lg transition-all duration-300 hover:bg-yellow-400/10"
-              >
-                Dashboard
-              </Link>
+            <div className="flex space-x-6">
               <Link 
                 href="/docs"
-                className="text-gray-300 hover:text-yellow-400 px-3 py-2 rounded-lg transition-all duration-300 hover:bg-yellow-400/10"
+                className="text-gray-600 hover:text-gray-900 font-medium"
               >
                 Docs
               </Link>
-              <button 
-                onClick={handleGetStarted}
-                className="bg-gradient-to-r from-yellow-400 to-yellow-600 text-black px-6 py-2 rounded-lg hover:from-yellow-500 hover:to-yellow-700 transition-all duration-300 font-semibold shadow-lg hover:shadow-yellow-400/25 transform hover:scale-105"
+              <Link 
+                href="/contract-test"
+                className="text-gray-600 hover:text-gray-900 font-medium"
               >
-                Get Started
-              </button>
+                Test
+              </Link>
+              {isConnected && (
+              <Link 
+                href="/dashboard"
+                  className="text-gray-600 hover:text-gray-900 font-medium"
+              >
+                Dashboard
+              </Link>
+              )}
             </div>
           </div>
         </div>
       </nav>
 
+      {/* Main Content */}
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+
       {/* Hero Section */}
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
         <div className="text-center">
-          <h1 className="text-7xl font-black text-white mb-6 leading-tight">
-            Accept <span className="bg-gradient-to-r from-yellow-400 via-yellow-500 to-yellow-600 bg-clip-text text-transparent animate-pulse">sBTC Payments</span><br />
-            <span className="text-5xl">Like Stripe</span>
+          <div className="mb-8">
+            <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
+              <span className="text-white font-bold text-3xl">L</span>
+            </div>
+            <h1 className="text-5xl font-bold text-gray-900 mb-4">
+              Accept STX Payments
           </h1>
-          <p className="text-xl text-gray-300 mb-10 max-w-3xl mx-auto leading-relaxed">
-            The easiest way for businesses to accept Bitcoin payments via sBTC on Stacks. 
-            Simple integration, powerful features, and seamless user experience.
-          </p>
-          <div className="flex flex-col sm:flex-row justify-center items-center gap-4 mb-16">
-            <button 
-              onClick={() => setShowDemo(true)}
-              className="bg-gradient-to-r from-yellow-400 to-yellow-600 text-black px-10 py-4 rounded-xl hover:from-yellow-500 hover:to-yellow-700 transition-all duration-300 text-lg font-semibold shadow-2xl hover:shadow-yellow-400/25 transform hover:scale-105 border border-yellow-300"
-            >
-              🚀 Try Demo Payment
-            </button>
-            <Link 
-              href="/dashboard"
-              className="border-2 border-yellow-400/50 text-yellow-400 px-10 py-4 rounded-xl hover:bg-yellow-400/10 hover:border-yellow-400 transition-all duration-300 text-lg font-semibold backdrop-blur-sm"
-            >
-              View Dashboard
-            </Link>
+            <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto">
+              The simplest way to integrate Stacks payments into your application. 
+              Like Stripe, but for STX.
+            </p>
           </div>
+
+          <button
+            onClick={connectWallet}
+            disabled={loading}
+            className="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-8 py-4 rounded-xl hover:from-blue-600 hover:to-purple-700 transition-all duration-300 text-lg font-semibold shadow-lg disabled:opacity-50 mb-12"
+          >
+            {loading ? (
+              <div className="flex items-center space-x-2">
+                <div className="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full"></div>
+                <span>Connecting...</span>
+              </div>
+            ) : (
+              'Connect Wallet to Get Started'
+            )}
+          </button>
         </div>
 
-        {/* Features */}
+        {/* Features Section */}
+        <>
+          {/* Features Grid */}
+            <div className="mt-20">
+              <h2 className="text-3xl font-bold text-gray-900 text-center mb-12">
+                Everything you need to accept STX payments
+              </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <SpotlightCard
-            title="Lightning Fast Setup"
-            description="Integrate sBTC payments in minutes with our simple API. No complex blockchain knowledge required."
-            icon={
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="text-center p-6">
+                  <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
               </svg>
-            }
-          />
-
-          <SpotlightCard
-            title="Secure & Reliable"
-            description="Built on Stacks blockchain with enterprise-grade security. Your transactions are safe and verifiable."
-            icon={
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  </div>
+                  <h3 className="text-xl font-semibold text-gray-900 mb-3">Lightning Fast Setup</h3>
+                  <p className="text-gray-600">Integrate STX payments in under 5 minutes with our simple API. No blockchain knowledge required.</p>
+                </div>
+                
+                <div className="text-center p-6">
+                  <div className="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-            }
-          />
-
-          <SpotlightCard
-            title="Developer Friendly"
-            description="REST API, webhooks, and comprehensive documentation. Build exactly what you need."
-            icon={
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1-1H5a1 1 0 01-1-1V4z" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-gray-900 mb-3">Secure & Reliable</h3>
+                  <p className="text-gray-600">Built on Stacks blockchain with enterprise-grade security. Your transactions are safe and verifiable.</p>
+                </div>
+                
+                <div className="text-center p-6">
+                  <div className="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <svg className="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
               </svg>
-            }
-          />
+                  </div>
+                  <h3 className="text-xl font-semibold text-gray-900 mb-3">Developer First</h3>
+                  <p className="text-gray-600">Clean APIs, comprehensive docs, and excellent developer experience. Build exactly what you need.</p>
+                </div>
+              </div>
         </div>
 
-        {/* Demo Section */}
-        {showDemo && (
+            {/* Integration Examples */}
           <div className="mt-20">
-            <h2 className="text-3xl font-bold text-white text-center mb-8">
-              Demo Payment Widget
-            </h2>
-            <PaymentWidget
-              amount={1000000} // 0.01 sBTC
-              description="Demo Payment - Test Transaction"
-              merchantAddress="ST2T5QMZ2AS5N2P6V0S51EVYVKV32QD44DR9T3FRR"
-              onSuccess={(paymentId) => {
-                console.log('Payment successful:', paymentId);
-              }}
-              onError={(error) => {
-                console.error('Payment error:', error);
-              }}
-            />
-          </div>
-        )}
-
-        {/* Code Examples */}
-        <div className="mt-20">
-          <h2 className="text-3xl font-bold text-white text-center mb-12">
+              <h2 className="text-3xl font-bold text-gray-900 text-center mb-12">
             Simple Integration
           </h2>
-          
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            <SpotlightCard
-              title="Create Payment Intent"
-              description="Start accepting payments with a simple API call"
-            >
-              <div className="bg-secondary rounded-lg p-4">
-                <pre className="text-primary text-sm overflow-x-auto">
+                <div className="bg-gray-50 rounded-2xl p-8">
+                  <h3 className="text-xl font-semibold text-gray-900 mb-4">Create Payment Intent</h3>
+                  <p className="text-gray-600 mb-6">Start accepting payments with a simple API call</p>
+                  <div className="bg-white rounded-lg p-4 border">
+                    <pre className="text-sm text-gray-800 overflow-x-auto">
 {`POST /api/payments
 {
-  "amount": 1000000,
+  "amount": 5000000,
   "description": "Premium Plan",
   "merchantAddress": "ST1...",
   "clientReference": "order_123"
 }`}
                 </pre>
               </div>
-            </SpotlightCard>
+                </div>
 
-            <SpotlightCard
-              title="Embed Payment Widget"
-              description="Drop-in React component for instant payments"
-            >
-              <div className="bg-secondary rounded-lg p-4">
-                <pre className="text-primary text-sm overflow-x-auto">
+                <div className="bg-gray-50 rounded-2xl p-8">
+                  <h3 className="text-xl font-semibold text-gray-900 mb-4">Embed Payment Widget</h3>
+                  <p className="text-gray-600 mb-6">Drop-in React component for instant payments</p>
+                  <div className="bg-white rounded-lg p-4 border">
+                    <pre className="text-sm text-gray-800 overflow-x-auto">
 {`<PaymentWidget
-  amount={1000000}
+  amount={5000000}
   description="Premium Plan"
   merchantAddress="ST1..."
   onSuccess={handleSuccess}
 />`}
                 </pre>
               </div>
-            </SpotlightCard>
+                </div>
           </div>
         </div>
 
-        {/* Stats */}
-        <SpotlightCard
-          title="Why Choose Prism?"
-          description="Built for developers, loved by merchants"
-          className="mt-20 bg-gradient-to-r from-gray-800/50 to-gray-900/50 border border-yellow-500/20 backdrop-blur-sm"
-        >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center mt-6">
+            {/* Stats Section */}
+            <div className="mt-20 bg-gradient-to-r from-blue-50 to-purple-50 rounded-3xl p-12">
+              <h2 className="text-3xl font-bold text-gray-900 text-center mb-12">
+                Why Choose Lumino?
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                <div>
+                  <div className="text-4xl font-bold text-blue-600 mb-2">2.5%</div>
+                  <div className="text-gray-600 font-medium">Transaction Fee</div>
+                  <div className="text-sm text-gray-500 mt-1">Industry leading low fees</div>
+                </div>
             <div>
-              <div className="text-4xl font-heading font-black text-primary mb-2">2.5%</div>
-              <div className="text-gray-600 font-sans">Transaction Fee</div>
+                  <div className="text-4xl font-bold text-purple-600 mb-2">&lt;5min</div>
+                  <div className="text-gray-600 font-medium">Setup Time</div>
+                  <div className="text-sm text-gray-500 mt-1">From signup to first payment</div>
             </div>
             <div>
-              <div className="text-4xl font-heading font-black text-primary mb-2">&lt;6</div>
-              <div className="text-gray-600 font-sans">Bitcoin Blocks</div>
+                  <div className="text-4xl font-bold text-green-600 mb-2">100%</div>
+                  <div className="text-gray-600 font-medium">Uptime</div>
+                  <div className="text-sm text-gray-500 mt-1">Built on Stacks blockchain</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Additional Features */}
+            <div className="mt-20">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-6">Built for Developers</h3>
+                  <div className="space-y-4">
+                    <div className="flex items-start space-x-3">
+                      <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center mt-0.5">
+                        <svg className="w-3 h-3 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                        </svg>
+                      </div>
+                      <div>
+                        <h4 className="font-semibold text-gray-900">RESTful API</h4>
+                        <p className="text-gray-600 text-sm">Clean, predictable API design</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start space-x-3">
+                      <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center mt-0.5">
+                        <svg className="w-3 h-3 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                        </svg>
+                      </div>
+                      <div>
+                        <h4 className="font-semibold text-gray-900">React Components</h4>
+                        <p className="text-gray-600 text-sm">Pre-built UI components</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start space-x-3">
+                      <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center mt-0.5">
+                        <svg className="w-3 h-3 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                        </svg>
+                      </div>
+                      <div>
+                        <h4 className="font-semibold text-gray-900">Comprehensive Docs</h4>
+                        <p className="text-gray-600 text-sm">Detailed guides and examples</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="text-2xl font-bold text-gray-900 mb-6">Trusted by Merchants</h3>
+                  <div className="space-y-4">
+                    <div className="flex items-start space-x-3">
+                      <div className="w-6 h-6 bg-green-100 rounded-full flex items-center justify-center mt-0.5">
+                        <svg className="w-3 h-3 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                        </svg>
+                      </div>
+                      <div>
+                        <h4 className="font-semibold text-gray-900">Real-time Dashboard</h4>
+                        <p className="text-gray-600 text-sm">Monitor payments and analytics</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start space-x-3">
+                      <div className="w-6 h-6 bg-green-100 rounded-full flex items-center justify-center mt-0.5">
+                        <svg className="w-3 h-3 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                        </svg>
+                      </div>
+                      <div>
+                        <h4 className="font-semibold text-gray-900">Instant Settlements</h4>
+                        <p className="text-gray-600 text-sm">Get paid immediately</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start space-x-3">
+                      <div className="w-6 h-6 bg-green-100 rounded-full flex items-center justify-center mt-0.5">
+                        <svg className="w-3 h-3 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                        </svg>
             </div>
             <div>
-              <div className="text-4xl font-heading font-black text-primary mb-2">1:1</div>
-              <div className="text-gray-600 font-sans">sBTC to BTC Peg</div>
+                        <h4 className="font-semibold text-gray-900">24/7 Support</h4>
+                        <p className="text-gray-600 text-sm">Always here to help</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
-        </SpotlightCard>
+          </>
       </div>
     </div>
   );
