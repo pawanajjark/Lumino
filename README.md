@@ -59,48 +59,7 @@ lumino/
 └── README.md
 ```
 
-## 🔌 API Integration
-
-### Create Payment Intent
-
-```bash
-curl -X POST http://localhost:3000/api/payments \
-  -H "Content-Type: application/json" \
-  -d '{
-    "amount": 1000000,
-    "description": "Premium Plan Subscription",
-    "merchantAddress": "ST2T5QMZ2AS5N2P6V0S51EVYVKV32QD44DR9T3FRR",
-    "clientReference": "order_12345",
-    "metadata": "user_id:abc123,plan:premium"
-  }'
-```
-
-**Response:**
-```json
-{
-  "success": true,
-  "paymentIntent": {
-    "id": "1",
-    "amount": 1000000,
-    "currency": "SBTC",
-    "status": "pending_creation",
-    "merchantAddress": "ST2T5QMZ2AS5N2P6V0S51EVYVKV32QD44DR9T3FRR",
-    "clientReference": "order_12345"
-  },
-  "nextAction": {
-    "type": "stacks_transaction",
-    "contractCall": { ... }
-  }
-}
-```
-
-### Query Payment Status
-
-```bash
-curl -X GET "http://localhost:3000/api/payments?reference=order_12345&merchant=ST2T5QMZ2AS5N2P6V0S51EVYVKV32QD44DR9T3FRR"
-```
-
-## ⚛️ React Integration
+## ⚛️ Widget Integration
 
 ```jsx
 import PaymentWidget from './components/PaymentWidget';
@@ -108,9 +67,10 @@ import PaymentWidget from './components/PaymentWidget';
 function CheckoutPage() {
   return (
     <PaymentWidget
-      amount={1000000}  // 0.01 sBTC
+      amount={50000000}  // 0.5 STX (500 tokens)
       description="Premium Plan Subscription"
       merchantAddress="ST2T5QMZ2AS5N2P6V0S51EVYVKV32QD44DR9T3FRR"
+      apiKey="your-api-key-here"
       onSuccess={(paymentId) => {
         console.log('Payment successful:', paymentId);
         // Handle success - redirect, update UI, etc.

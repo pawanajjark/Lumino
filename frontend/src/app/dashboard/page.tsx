@@ -310,29 +310,45 @@ export default function MerchantDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+      {/* Animated Background */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
+        <div className="absolute top-3/4 left-1/2 w-64 h-64 bg-pink-500/10 rounded-full blur-3xl animate-pulse delay-2000"></div>
+      </div>
+
       {/* Header */}
-      <header className="bg-white shadow-sm border-b">
+      <header className="relative z-10 bg-black/20 backdrop-blur-md border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6">
             <div className="flex items-center space-x-4">
               <Link 
                 href="/"
-                className="text-gray-600 hover:text-blue-600 transition-colors"
+                className="text-gray-300 hover:text-white transition-colors font-medium"
               >
                 ← Back to Home
               </Link>
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900">Lumino STX Gateway</h1>
-                <p className="text-gray-600">Merchant Dashboard - Real Contract Data</p>
+              <div className="flex items-center space-x-3">
+                <img 
+                  src="/logo.png" 
+                  alt="Lumino Logo" 
+                  className="w-12 h-12 rounded-xl"
+                />
+                <div>
+                  <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">
+                    Lumino Dashboard
+                  </h1>
+                  <p className="text-purple-300">Real Contract Data & Analytics</p>
+                </div>
               </div>
             </div>
             <div className="flex items-center space-x-4">
               {isConnected ? (
                 <div className="flex items-center space-x-4">
-                  <div className="text-right">
-                    <p className="text-sm font-medium text-gray-900">{userAddress.slice(0, 8)}...{userAddress.slice(-6)}</p>
-                    <p className="text-xs text-gray-500">Connected</p>
+                  <div className="bg-white/10 backdrop-blur-md rounded-lg px-4 py-2 border border-white/20">
+                    <p className="text-sm font-medium text-white">{userAddress.slice(0, 8)}...{userAddress.slice(-6)}</p>
+                    <p className="text-xs text-green-300">Connected</p>
                   </div>
                   <button
                     onClick={() => {
@@ -343,7 +359,7 @@ export default function MerchantDashboard() {
                       setApiKey('');
                       loadAllPaymentIntents(); // Reload with default merchant
                     }}
-                    className="text-sm text-gray-500 hover:text-gray-700"
+                    className="text-sm text-gray-300 hover:text-white transition-colors"
                   >
                     Disconnect
                   </button>
@@ -351,14 +367,14 @@ export default function MerchantDashboard() {
               ) : (
               <button 
                   onClick={connectWallet}
-                  className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 font-medium"
+                  className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-4 py-2 rounded-lg hover:from-purple-600 hover:to-pink-600 font-medium transition-all"
               >
                   Connect Wallet
               </button>
               )}
               <button 
                 onClick={handleCopyContract}
-                className="border border-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-50 font-medium"
+                className="bg-white/10 backdrop-blur-md border border-white/20 text-white px-4 py-2 rounded-lg hover:bg-white/20 font-medium transition-all"
               >
                 📋 Copy Contract
               </button>
@@ -367,38 +383,74 @@ export default function MerchantDashboard() {
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Main Layout with Sidebar */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          
-          {/* Main Content */}
-          <div className="lg:col-span-3">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Full Width Layout */}
+        <div className="space-y-8">
         {/* Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="bg-white p-6 rounded-lg shadow border">
-            <h3 className="text-sm font-medium text-gray-500">Total Volume</h3>
-            <p className="text-3xl font-bold text-gray-900">{formatSTX(stats.totalVolume)} STX</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div className="bg-gradient-to-r from-blue-500 to-blue-600 p-6 rounded-xl shadow-lg text-white">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-medium text-blue-100">Total Volume</h3>
+                <p className="text-3xl font-bold">{formatSTX(stats.totalVolume)} STX</p>
+              </div>
+              <div className="bg-blue-400/30 p-3 rounded-lg">
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                </svg>
+              </div>
+            </div>
           </div>
-          <div className="bg-white p-6 rounded-lg shadow border">
-            <h3 className="text-sm font-medium text-gray-500">Successful</h3>
-            <p className="text-3xl font-bold text-green-600">{stats.successfulPayments}</p>
+          
+          <div className="bg-gradient-to-r from-green-500 to-green-600 p-6 rounded-xl shadow-lg text-white">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-medium text-green-100">Successful</h3>
+                <p className="text-3xl font-bold">{stats.successfulPayments}</p>
+              </div>
+              <div className="bg-green-400/30 p-3 rounded-lg">
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+            </div>
           </div>
-          <div className="bg-white p-6 rounded-lg shadow border">
-            <h3 className="text-sm font-medium text-gray-500">Pending</h3>
-            <p className="text-3xl font-bold text-yellow-600">{stats.pendingPayments}</p>
+          
+          <div className="bg-gradient-to-r from-yellow-500 to-yellow-600 p-6 rounded-xl shadow-lg text-white">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-medium text-yellow-100">Pending</h3>
+                <p className="text-3xl font-bold">{stats.pendingPayments}</p>
+              </div>
+              <div className="bg-yellow-400/30 p-3 rounded-lg">
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+            </div>
           </div>
-          <div className="bg-white p-6 rounded-lg shadow border">
-            <h3 className="text-sm font-medium text-gray-500">Failed</h3>
-            <p className="text-3xl font-bold text-red-600">{stats.failedPayments}</p>
+          
+          <div className="bg-gradient-to-r from-red-500 to-red-600 p-6 rounded-xl shadow-lg text-white">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-medium text-red-100">Failed</h3>
+                <p className="text-3xl font-bold">{stats.failedPayments}</p>
+              </div>
+              <div className="bg-red-400/30 p-3 rounded-lg">
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Merchant Configuration */}
-        <div className="bg-white p-6 rounded-lg shadow border mb-8">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">🏪 Merchant Configuration</h3>
+        <div className="bg-white/10 backdrop-blur-md p-8 rounded-xl border border-white/20 mb-8">
+          <h3 className="text-2xl font-bold text-white mb-6">🏪 Merchant Configuration</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-gray-300 mb-2">
                 Merchant Address (Who receives payments):
               </label>
               <input
@@ -406,21 +458,21 @@ export default function MerchantDashboard() {
                 value={merchantAddress}
                 onChange={(e) => setMerchantAddress(e.target.value)}
                 disabled={isConnected}
-                className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm font-mono ${isConnected ? 'bg-gray-100 text-gray-600' : ''}`}
+                className={`w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm font-mono text-white placeholder-gray-400 ${isConnected ? 'bg-white/5 text-gray-300' : ''}`}
                 placeholder="Enter merchant Stacks address..."
               />
               {isConnected && (
-                <p className="text-xs text-blue-600 mt-1">
+                <p className="text-xs text-green-300 mt-1">
                   ✅ Using connected wallet address as merchant
                 </p>
               )}
               <div className="mt-2 flex items-center justify-between text-xs">
-                <span className="text-gray-500">
+                <span className="text-gray-400">
                   Default: Contract Owner ({CONTRACT_ADDRESS.slice(0, 8)}...{CONTRACT_ADDRESS.slice(-6)})
                 </span>
                 <button
                   onClick={() => setMerchantAddress(CONTRACT_ADDRESS)}
-                  className="text-blue-600 hover:text-blue-700 font-medium"
+                  className="text-purple-400 hover:text-purple-300 font-medium transition-colors"
                 >
                   Reset to Default
                 </button>
@@ -429,105 +481,105 @@ export default function MerchantDashboard() {
             
             <div className="space-y-3">
             <div>
-                <p className="text-sm text-gray-500">Contract Address</p>
-                <p className="text-sm text-gray-900 font-mono">{CONTRACT_ADDRESS}.{CONTRACT_NAME}</p>
+                <p className="text-sm text-gray-400">Contract Address</p>
+                <p className="text-sm text-white font-mono">{CONTRACT_ADDRESS}.{CONTRACT_NAME}</p>
             </div>
             <div>
-                <p className="text-sm text-gray-500">Platform Fee</p>
-                <p className="text-sm text-gray-900">2.5%</p>
+                <p className="text-sm text-gray-400">Platform Fee</p>
+                <p className="text-sm text-white">2.5%</p>
             </div>
             <div>
-                <p className="text-sm text-gray-500">Network</p>
-                <p className="text-sm text-gray-900">Stacks Testnet</p>
+                <p className="text-sm text-gray-400">Network</p>
+                <p className="text-sm text-white">Stacks Testnet</p>
               </div>
             </div>
           </div>
         </div>
 
         {/* Payments Table */}
-        <div className="bg-white shadow rounded-lg border">
-          <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+        <div className="bg-white/10 backdrop-blur-md rounded-xl border border-white/20">
+          <div className="px-8 py-6 border-b border-white/20 flex justify-between items-center">
             <div>
-              <h3 className="text-lg font-semibold text-gray-900">Payment Intents</h3>
-              <p className="text-sm text-gray-600 mt-1">
+              <h3 className="text-2xl font-bold text-white">💳 Payment Intents</h3>
+              <p className="text-sm text-gray-300 mt-1">
                 {isConnected ? (
-                  <>Showing payments for <span className="font-semibold text-green-600">your connected wallet</span>: <span className="font-mono text-blue-600">{userAddress.slice(0, 8)}...{userAddress.slice(-6)}</span></>
+                  <>Showing payments for <span className="font-semibold text-green-300">your connected wallet</span>: <span className="font-mono text-purple-300">{userAddress.slice(0, 8)}...{userAddress.slice(-6)}</span></>
                 ) : (
-                  <>Showing payments for merchant: <span className="font-mono text-blue-600">{merchantAddress.slice(0, 8)}...{merchantAddress.slice(-6)}</span></>
+                  <>Showing payments for merchant: <span className="font-mono text-purple-300">{merchantAddress.slice(0, 8)}...{merchantAddress.slice(-6)}</span></>
                 )}
               </p>
             </div>
             <button
               onClick={loadAllPaymentIntents}
               disabled={loadingPayments}
-              className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 font-medium disabled:opacity-50"
+              className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-4 py-2 rounded-lg hover:from-purple-600 hover:to-pink-600 font-medium disabled:opacity-50 transition-all"
             >
               {loadingPayments ? '🔄 Loading...' : '🔄 Refresh'}
             </button>
           </div>
           
           {loadingPayments ? (
-            <div className="text-center py-8">
-              <div className="animate-spin w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full mx-auto mb-2"></div>
-              <p className="text-gray-500">Loading payment intents...</p>
+            <div className="text-center py-12">
+              <div className="animate-spin w-8 h-8 border-2 border-purple-500 border-t-transparent rounded-full mx-auto mb-4"></div>
+              <p className="text-gray-300">Loading payment intents...</p>
             </div>
           ) : payments.length === 0 ? (
-            <div className="text-center py-8">
-              <div className="text-4xl mb-2">📝</div>
-              <p className="text-gray-500">No payment intents found</p>
-              <p className="text-gray-400 text-sm mt-1">Create your first payment to see it here</p>
+            <div className="text-center py-12">
+              <div className="text-6xl mb-4">💳</div>
+              <p className="text-white text-lg font-semibold">No payment intents found</p>
+              <p className="text-gray-400 text-sm mt-2">Create your first payment to see it here</p>
             </div>
           ) : (
           <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
+              <table className="min-w-full divide-y divide-white/20">
+                <thead className="bg-white/5">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
                       ID
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
                       Description
                   </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
                     Amount
                   </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
                     Status
                   </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
                       Merchant
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
                       Customer
                   </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th className="px-6 py-4 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
                     Created
                   </th>
                 </tr>
               </thead>
-                <tbody className="bg-white divide-y divide-gray-200">
+                <tbody className="bg-white/5 divide-y divide-white/10">
                 {payments.map((payment) => (
-                    <tr key={payment.id} className="hover:bg-gray-50">
+                    <tr key={payment.id} className="hover:bg-white/10 transition-colors">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center space-x-2">
-                          <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-mono font-semibold">
+                          <span className="bg-purple-500/20 text-purple-300 px-2 py-1 rounded text-xs font-mono font-semibold border border-purple-500/30">
                             #{payment.id}
                           </span>
                         </div>
                       </td>
                       <td className="px-6 py-4">
-                        <div className="text-sm font-medium text-gray-900 truncate max-w-xs" title={payment.description}>
+                        <div className="text-sm font-medium text-white truncate max-w-xs" title={payment.description}>
                           {payment.description}
                         </div>
-                        <div className="text-xs text-gray-500 truncate max-w-xs" title={payment.metadata}>
+                        <div className="text-xs text-gray-400 truncate max-w-xs" title={payment.metadata}>
                           {payment.metadata}
                         </div>
                     </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-sm font-semibold text-gray-900">
+                        <div className="text-sm font-semibold text-white">
                           {formatSTX(payment.amount)} STX
                         </div>
-                        <div className="text-xs text-gray-500">
+                        <div className="text-xs text-gray-400">
                           {payment.amount} microSTX
                         </div>
                     </td>
@@ -537,19 +589,19 @@ export default function MerchantDashboard() {
                       </span>
                     </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-xs font-mono text-gray-600">
+                        <div className="text-xs font-mono text-gray-300">
                           {payment.merchant.slice(0, 8)}...{payment.merchant.slice(-6)}
                         </div>
                     </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="text-xs font-mono text-gray-600">
+                        <div className="text-xs font-mono text-gray-300">
                           {payment.customer.slice(0, 8)}...{payment.customer.slice(-6)}
                         </div>
                         {payment.customer === userAddress && (
-                          <div className="text-xs text-blue-600 font-medium">You</div>
+                          <div className="text-xs text-purple-400 font-medium">You</div>
                       )}
                     </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
                         {payment.createdAt}
                     </td>
                   </tr>
@@ -560,145 +612,189 @@ export default function MerchantDashboard() {
           )}
         </div>
 
-            {/* Integration Examples */}
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-white p-6 rounded-lg shadow border">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">API Integration</h3>
-                <p className="text-sm text-gray-600 mb-4">Create payments programmatically with our REST API</p>
-                <pre className="bg-gray-100 p-3 rounded text-xs text-gray-800 overflow-x-auto">
-{`curl -X POST /api/payments \\
-  -H "Content-Type: application/json" \\
-  -d '{
-    "amount": 5000000,
-    "description": "Premium Plan",
-    "merchantAddress": "${merchantAddress}"
-  }'`}
-            </pre>
-          </div>
-
-              <div className="bg-white p-6 rounded-lg shadow border">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Widget Integration</h3>
-                <p className="text-sm text-gray-600 mb-4">Add our React component to your app</p>
-                <pre className="bg-gray-100 p-3 rounded text-xs text-gray-800 overflow-x-auto">
-{`<PaymentWidget
-  amount={5000000}
-  description="Premium Plan"
+            {/* Widget Integration */}
+        <div className="mt-8">
+              <div className="bg-white/10 backdrop-blur-md p-8 rounded-xl border border-white/20">
+                <div className="text-center mb-6">
+                  <h3 className="text-3xl font-bold text-white mb-2">🚀 Payment Widget Integration</h3>
+                  <p className="text-gray-300">Copy and paste this React component into your app</p>
+                </div>
+                
+                <div className="bg-gradient-to-r from-purple-500/20 to-pink-500/20 p-6 rounded-lg border border-purple-500/30 mb-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <h4 className="font-semibold text-white">Ready-to-use Widget Code</h4>
+                    <button
+                      onClick={() => {
+                        const code = `<PaymentWidget
+  amount={50000000}  // 0.5 STX (500 tokens)
+  description="Premium Plan Subscription"
   merchantAddress="${merchantAddress}"
-  onSuccess={handleSuccess}
-/>`}
-            </pre>
-              </div>
-            </div>
-          </div>
-
-          {/* Sidebar - API Key Box (Stripe-style) */}
-          <div className="lg:col-span-1">
-            <div className="sticky top-8 space-y-6">
-              
-              {/* API Key Box */}
-              <div className="bg-white rounded-lg shadow border p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-semibold text-gray-900">API Key</h3>
-                  <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Live</span>
-                </div>
-                
-                {apiKey ? (
-                  <div className="space-y-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Your API Key
-                      </label>
-                      <div className="flex items-center space-x-2">
-                        <code className="flex-1 bg-gray-50 border rounded px-3 py-2 text-xs font-mono text-gray-900 break-all">
-                          {apiKey}
-                        </code>
-                        <button
-                          onClick={() => {
-                            navigator.clipboard.writeText(apiKey);
-                            alert('API key copied to clipboard!');
-                          }}
-                          className="p-2 text-gray-400 hover:text-gray-600"
-                          title="Copy API Key"
-                        >
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                          </svg>
-                        </button>
-                      </div>
-                      <p className="text-xs text-gray-500 mt-2">
-                        Use this key in your NPM package or API calls
-                      </p>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="text-center py-4">
-                    <div className="text-gray-500 mb-2">
-                      <svg className="w-8 h-8 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v-2H7v-2H4a1 1 0 01-1-1v-1m0 0V9a6 6 0 016-6h2a1 1 0 011 1v3m-6 0a2 2 0 012-2h2a2 2 0 012 2v1H9V9z" />
+  apiKey="${apiKey || 'your-api-key-here'}"
+  onSuccess={(paymentId) => {
+    console.log('Payment successful:', paymentId);
+    // Redirect user or update UI
+  }}
+  onError={(error) => {
+    console.error('Payment failed:', error);
+    // Handle error gracefully
+  }}
+/>`;
+                        navigator.clipboard.writeText(code);
+                        alert('Widget code copied to clipboard!');
+                      }}
+                      className="flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg hover:from-purple-600 hover:to-pink-600 transition-all text-sm font-medium"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                       </svg>
+                      <span>Copy Code</span>
+                    </button>
+                  </div>
+                  
+                  <pre className="bg-black/40 p-4 rounded border border-white/20 text-sm text-purple-300 overflow-x-auto">
+{`<PaymentWidget
+  amount={50000000}  // 0.5 STX (500 tokens)
+  description="Premium Plan Subscription"
+  merchantAddress="${merchantAddress}"
+  apiKey="${apiKey || 'your-api-key-here'}"
+  onSuccess={(paymentId) => {
+    console.log('Payment successful:', paymentId);
+    // Redirect user or update UI
+  }}
+  onError={(error) => {
+    console.error('Payment failed:', error);
+    // Handle error gracefully
+  }}
+/>`}
+                  </pre>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                  <div className="bg-green-50 p-4 rounded-lg border border-green-200">
+                    <div className="flex items-center mb-2">
+                      <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                      <span className="font-medium text-green-800">Amount</span>
                     </div>
-                    <p className="text-sm text-gray-600">Connect your wallet to get your API key</p>
+                    <p className="text-green-700">50,000,000 microSTX = 0.5 STX (500 tokens)</p>
                   </div>
-                )}
-                
-                <div className="mt-4 pt-4 border-t">
-                  <div className="text-xs text-gray-500">
-                    <p>• One API key per wallet</p>
-                    <p>• Never regenerated automatically</p>
-                    <p>• Use in your applications safely</p>
+                  
+                  <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                    <div className="flex items-center mb-2">
+                      <div className="w-2 h-2 bg-blue-500 rounded-full mr-2"></div>
+                      <span className="font-medium text-blue-800">Description</span>
+                    </div>
+                    <p className="text-blue-700">Premium Plan Subscription</p>
                   </div>
-                </div>
-              </div>
-
-              {/* Quick Actions */}
-              <div className="bg-white rounded-lg shadow border p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
-                <div className="space-y-3">
-                  <Link
-                    href="/contract-test"
-                    className="block w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 rounded-lg border"
-                  >
-                    🧪 Test Payments
-                  </Link>
-                  <Link
-                    href="/docs"
-                    className="block w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 rounded-lg border"
-                  >
-                    📖 View Documentation
-                  </Link>
-                  <button
-                    onClick={loadAllPaymentIntents}
-                    className="block w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 rounded-lg border"
-                  >
-                    🔄 Refresh Data
-                  </button>
-                </div>
-              </div>
-
-              {/* Account Info */}
-              <div className="bg-white rounded-lg shadow border p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Account</h3>
-                <div className="space-y-3">
-                  <div>
-                    <p className="text-sm text-gray-600">Wallet Address</p>
-                    <p className="text-xs font-mono text-gray-900 break-all">
-                      {userAddress || 'Not connected'}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-gray-600">Contract</p>
-                    <p className="text-xs font-mono text-gray-900">
-                      {CONTRACT_ADDRESS.slice(0, 8)}...{CONTRACT_ADDRESS.slice(-6)}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-gray-600">Network</p>
-                    <p className="text-xs text-gray-900">Stacks Testnet</p>
+                  
+                  <div className="bg-purple-50 p-4 rounded-lg border border-purple-200">
+                    <div className="flex items-center mb-2">
+                      <div className="w-2 h-2 bg-purple-500 rounded-full mr-2"></div>
+                      <span className="font-medium text-purple-800">Auto-filled</span>
+                    </div>
+                    <p className="text-purple-700">API Key & Merchant Address</p>
                   </div>
                 </div>
               </div>
             </div>
+
+        {/* API Key and Account Info Row */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* API Key Box */}
+          <div className="bg-white/10 backdrop-blur-md rounded-xl border border-white/20 p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-bold text-white">🔑 API Key</h3>
+              <span className="bg-gradient-to-r from-green-500 to-green-600 text-white text-xs px-3 py-1 rounded-full font-medium">Live</span>
+            </div>
+            
+            {apiKey ? (
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Your API Key
+                  </label>
+                  <div className="flex items-center space-x-2">
+                    <code className="flex-1 bg-black/40 border border-white/20 rounded px-3 py-2 text-xs font-mono text-purple-300 break-all">
+                      {apiKey}
+                    </code>
+                    <button
+                      onClick={() => {
+                        navigator.clipboard.writeText(apiKey);
+                        alert('API key copied to clipboard!');
+                      }}
+                      className="p-2 text-gray-400 hover:text-white transition-colors"
+                      title="Copy API Key"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                      </svg>
+                    </button>
+                  </div>
+                  <p className="text-xs text-gray-400 mt-2">
+                    Use this key in your widget integration
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="text-center py-6">
+                <div className="text-gray-400 mb-4">
+                  <svg className="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v-2H7v-2H4a1 1 0 01-1-1v-1m0 0V9a6 6 0 016-6h2a1 1 0 011 1v3m-6 0a2 2 0 012-2h2a2 2 0 012 2v1H9V9z" />
+                  </svg>
+                </div>
+                <p className="text-white font-medium">Connect your wallet</p>
+                <p className="text-sm text-gray-400 mt-1">to get your API key</p>
+              </div>
+            )}
           </div>
+
+          {/* Quick Actions */}
+          <div className="bg-white/10 backdrop-blur-md rounded-xl border border-white/20 p-6">
+            <h3 className="text-xl font-bold text-white mb-4">⚡ Quick Actions</h3>
+            <div className="space-y-3">
+              <Link
+                href="/contract-test"
+                className="block w-full text-center px-4 py-3 text-sm text-white bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 rounded-lg font-medium transition-all"
+              >
+                🧪 Test Payments
+              </Link>
+              <Link
+                href="/docs"
+                className="block w-full text-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 rounded-lg border font-medium transition-all"
+              >
+                📖 View Documentation
+              </Link>
+              <button
+                onClick={loadAllPaymentIntents}
+                className="block w-full text-center px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 rounded-lg border font-medium transition-all"
+              >
+                🔄 Refresh Data
+              </button>
+            </div>
+          </div>
+
+          {/* Account Info */}
+          <div className="bg-white/10 backdrop-blur-md rounded-xl border border-white/20 p-6">
+            <h3 className="text-xl font-bold text-white mb-4">👤 Account Info</h3>
+            <div className="space-y-4">
+              <div>
+                <p className="text-sm text-gray-400">Wallet Address</p>
+                <p className="text-xs font-mono text-white break-all">
+                  {userAddress || 'Not connected'}
+                </p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-400">Contract</p>
+                <p className="text-xs font-mono text-white">
+                  {CONTRACT_ADDRESS.slice(0, 8)}...{CONTRACT_ADDRESS.slice(-6)}
+                </p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-400">Network</p>
+                <p className="text-xs text-white">Stacks Testnet</p>
+              </div>
+            </div>
+          </div>
+        </div>
         </div>
       </div>
     </div>
