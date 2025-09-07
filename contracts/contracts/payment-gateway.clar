@@ -1,3 +1,4 @@
+
 ;; title: payment-gateway-stx
 ;; version: 1.0.0
 ;; summary: STX Payment Gateway - Stripe-like payment processing for STX

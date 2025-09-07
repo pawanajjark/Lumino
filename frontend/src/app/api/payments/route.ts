@@ -1,204 +1,202 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { stringAsciiCV, principalCV, fetchCallReadOnlyFunction, cvToValue, cvToString } from '@stacks/transactions';
+import { 
+  uintCV, 
+  fetchCallReadOnlyFunction,
+  cvToValue
+} from '@stacks/transactions';
 import { STACKS_TESTNET } from '@stacks/network';
-import { AuthMiddleware, authErrorResponse, createAuthenticatedResponse } from '@/lib/auth-middleware';
 
-// Contract configuration - should be moved to environment variables in production
-const CONTRACT_ADDRESS = process.env.CONTRACT_ADDRESS || 'ST2T5QMZ2AS5N2P6V0S51EVYVKV32QD44DR9T3FRR';
-const CONTRACT_NAME = 'payment-gateway';
+// Use the working contract from your test
+const CONTRACT_ADDRESS = 'STSK20J22GK8YK9Q2RE7S574HF6Y616AJ2N9CF6Z';
+const CONTRACT_NAME = 'lumino-stx';
 const network = STACKS_TESTNET;
 
-// sBTC Token contract - for reference
-// const SBTC_TOKEN_ADDRESS = 'ST1F7QA2MDF17S807EPA36TSS8AMEFY4KA9TVGWXT.sbtc-token';
-
-// POST /api/payments - Create a payment intent
-export async function POST(request: NextRequest) {
+// GET /api/payments - Get all payment intents (like your dashboard)
+export async function GET(request: NextRequest) {
   try {
-    // Authenticate merchant using API key
-    const authResult = AuthMiddleware.requireAnyKey(request);
-    if (!authResult.success) {
-      return authErrorResponse(authResult.error!);
+    console.log('🔍 API: Loading all payment intents...');
+    
+    // Get next payment ID to know how many payments exist
+    const nextIdResult = await fetchCallReadOnlyFunction({
+      contractAddress: CONTRACT_ADDRESS,
+      contractName: CONTRACT_NAME,
+      functionName: 'get-next-payment-id',
+      functionArgs: [],
+      network,
+      senderAddress: CONTRACT_ADDRESS
+    });
+
+    const parsedResult = cvToValue(nextIdResult);
+    
+    let nextPaymentId;
+    if (typeof parsedResult === 'number') {
+      nextPaymentId = parsedResult;
+    } else if (parsedResult && typeof parsedResult.value === 'number') {
+      nextPaymentId = parsedResult.value;
+    } else if (parsedResult && typeof parsedResult === 'bigint') {
+      nextPaymentId = Number(parsedResult);
+    } else {
+      console.error('❌ Unexpected nextPaymentId result structure:', parsedResult);
+      nextPaymentId = 1; // Fallback
     }
+    
+    console.log('📊 Next payment ID from contract:', nextPaymentId);
+    
+    const payments = [];
 
-    const merchant = authResult.merchant!;
-    const body = await request.json();
-    const { amount, currency = 'SBTC', description, metadata, clientReference } = body;
-
-    if (!amount || !description || !clientReference) {
-      return NextResponse.json(
-        { error: 'Missing required fields: amount, description, clientReference' },
-        { status: 400 }
-      );
-    }
-
-    // Generate payment intent that will be created on-chain
-    // The payment ID will be determined by the smart contract
-    try {
-      // Get the next payment ID from the contract
-      const nextIdResult = await fetchCallReadOnlyFunction({
-        contractAddress: CONTRACT_ADDRESS,
-        contractName: CONTRACT_NAME,
-        functionName: 'get-next-payment-id',
-        functionArgs: [],
-        network,
-        senderAddress: CONTRACT_ADDRESS
-      });
-
-      const nextPaymentId = cvToValue(nextIdResult);
-      
-      const paymentIntent = {
-        id: nextPaymentId.toString(),
-        amount: parseInt(amount),
-        currency,
-        description,
-        metadata: metadata || '',
-        clientReference,
-        merchantAddress: merchant.stacksAddress,
-        status: 'pending_creation',
-        createdAt: new Date().toISOString(),
-      };
-
+    if (nextPaymentId <= 1) {
+      console.log('ℹ️ No payment intents found yet');
       return NextResponse.json({
         success: true,
-        paymentIntent,
-        // Include instructions for frontend integration
-        nextAction: {
-          type: 'stacks_transaction',
-          contractCall: {
-            contractAddress: CONTRACT_ADDRESS,
-            contractName: CONTRACT_NAME,
-            functionName: 'create-payment-intent',
-            functionArgs: {
-              amount: paymentIntent.amount,
-              currency: currency,
-              description: description,
-              metadata: metadata || '',
-              clientReference: clientReference
-            }
-          }
-        }
-      });
-
-    } catch (contractError) {
-      console.error('Error reading from contract:', contractError);
-      // Fallback to local ID generation if contract is not available
-      const paymentIntent = {
-        id: Date.now().toString(),
-        amount: parseInt(amount),
-        currency,
-        description,
-        metadata: metadata || '',
-        clientReference,
-        merchantAddress: merchant.stacksAddress,
-        status: 'pending_creation',
-        createdAt: new Date().toISOString(),
-      };
-
-      return NextResponse.json({
-        success: true,
-        paymentIntent,
-        nextAction: {
-          type: 'stacks_transaction',
-          contractCall: {
-            contractAddress: CONTRACT_ADDRESS,
-            contractName: CONTRACT_NAME,
-            functionName: 'create-payment-intent',
-            functionArgs: {
-              amount: paymentIntent.amount,
-              currency: currency,
-              description: description,
-              metadata: metadata || '',
-              clientReference: clientReference
-            }
-          }
-        }
+        payments: [],
+        count: 0
       });
     }
 
+    // Load all payments from 1 to nextPaymentId - 1
+    for (let i = 1; i < nextPaymentId; i++) {
+      try {
+        console.log(`🔍 Loading payment intent #${i}...`);
+        
+        const paymentResult = await fetchCallReadOnlyFunction({
+          contractAddress: CONTRACT_ADDRESS,
+          contractName: CONTRACT_NAME,
+          functionName: 'get-payment',
+          functionArgs: [uintCV(i)],
+          network,
+          senderAddress: CONTRACT_ADDRESS
+        });
+
+        const paymentData = cvToValue(paymentResult);
+        
+        // Check if payment exists - it should be a tuple, not an optional
+        if (paymentData && paymentData.type && paymentData.type.includes('tuple') && paymentData.value) {
+          const payment = paymentData.value;
+          
+          const formattedPayment = {
+            id: i,
+            merchant: payment.merchant?.value || 'Unknown',
+            customer: payment.customer?.value || 'Unknown',
+            amount: payment.amount?.value || '0',
+            currency: payment.currency?.value || 'STX',
+            status: payment.status?.value || 'unknown',
+            createdAt: payment['created-at']?.value ? 
+              new Date(parseInt(payment['created-at'].value) * 1000).toISOString() : null,
+            processedAt: payment['processed-at']?.type === 'some' && payment['processed-at']?.value ? 
+              new Date(parseInt(payment['processed-at'].value.value) * 1000).toISOString() : null,
+            description: payment.description?.value || 'No description',
+            metadata: payment.metadata?.value || '{}'
+          };
+          
+          payments.push(formattedPayment);
+        } else if (paymentData && paymentData.type === 'some') {
+          // Handle optional type (old format)
+          const payment = paymentData.value;
+          const formattedPayment = {
+            id: i,
+            merchant: payment.merchant?.value || 'Unknown',
+            customer: payment.customer?.value || 'Unknown',
+            amount: payment.amount?.value || '0',
+            currency: payment.currency?.data || payment.currency?.value || 'STX',
+            status: payment.status?.data || payment.status?.value || 'unknown',
+            createdAt: payment['created-at']?.value ? 
+              new Date(parseInt(payment['created-at'].value) * 1000).toISOString() : null,
+            processedAt: payment['processed-at']?.type === 'some' && payment['processed-at']?.value ? 
+              new Date(parseInt(payment['processed-at'].value.value) * 1000).toISOString() : null,
+            description: payment.description?.data || payment.description?.value || 'No description',
+            metadata: payment.metadata?.data || payment.metadata?.value || '{}'
+          };
+          
+          payments.push(formattedPayment);
+        }
+      } catch (error) {
+        console.error(`❌ Error loading payment ${i}:`, error);
+      }
+    }
+
+    console.log(`🎉 API: Successfully loaded ${payments.length} payment intents`);
+    
+    return NextResponse.json({
+      success: true,
+      payments,
+      count: payments.length,
+      nextPaymentId
+    });
+    
   } catch (error) {
-    console.error('Error creating payment intent:', error);
+    console.error('❌ API Error loading payment intents:', error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { 
+        success: false, 
+        error: 'Failed to load payment intents',
+        details: error.message 
+      },
       { status: 500 }
     );
   }
 }
 
-// GET /api/payments?reference=xxx - Get payment by reference
-export async function GET(request: NextRequest) {
+// GET /api/payments?id=123 - Get specific payment by ID
+export async function GET_BY_ID(paymentId: number) {
   try {
-    // Authenticate merchant using API key
-    const authResult = AuthMiddleware.requireAnyKey(request);
-    if (!authResult.success) {
-      return authErrorResponse(authResult.error!);
-    }
+    console.log(`🔍 API: Loading payment intent #${paymentId}...`);
+    
+    const paymentResult = await fetchCallReadOnlyFunction({
+      contractAddress: CONTRACT_ADDRESS,
+      contractName: CONTRACT_NAME,
+      functionName: 'get-payment',
+      functionArgs: [uintCV(paymentId)],
+      network,
+      senderAddress: CONTRACT_ADDRESS
+    });
 
-    const merchant = authResult.merchant!;
-    const searchParams = request.nextUrl.searchParams;
-    const reference = searchParams.get('reference');
-    const paymentId = searchParams.get('id');
-
-    if (!reference) {
+    const paymentData = cvToValue(paymentResult);
+    
+    if (!paymentData || (!paymentData.type?.includes('tuple') && paymentData.type !== 'some')) {
       return NextResponse.json(
-        { error: 'Missing required parameter: reference' },
-        { status: 400 }
+        { 
+          success: false, 
+          error: 'Payment not found' 
+        },
+        { status: 404 }
       );
     }
-
-    // Query the contract for payment details by reference
-    try {
-      const paymentResult = await fetchCallReadOnlyFunction({
-        contractAddress: CONTRACT_ADDRESS,
-        contractName: CONTRACT_NAME,
-        functionName: 'get-payment-by-reference',
-        functionArgs: [
-          principalCV(merchant.stacksAddress),
-          stringAsciiCV(reference)
-        ],
-        network,
-        senderAddress: CONTRACT_ADDRESS
-      });
-
-      const paymentData = cvToValue(paymentResult);
-      
-      if (paymentData.type === 'none') {
-        return NextResponse.json(
-          { error: 'Payment not found' },
-          { status: 404 }
-        );
-      }
-
-      const payment = paymentData.value;
-      
-      return NextResponse.json({
-        success: true,
-        payment: {
-          id: paymentId,
-          reference,
-          merchant: cvToString(payment.merchant),
-          customer: cvToString(payment.customer),
-          amount: payment.amount.value,
-          currency: cvToString(payment.currency),
-          status: cvToString(payment.status),
-          description: cvToString(payment.description),
-          metadata: cvToString(payment.metadata),
-          createdAt: payment['created-at'].value,
-          processedAt: payment['processed-at'].type === 'some' ? payment['processed-at'].value.value : null
-        }
-      });
-      
-    } catch (contractError) {
-      console.error('Error querying contract:', contractError);
-      return NextResponse.json(
-        { error: 'Unable to query payment status' },
-        { status: 503 }
-      );
+    
+    let payment;
+    if (paymentData.type?.includes('tuple')) {
+      payment = paymentData.value;
+    } else if (paymentData.type === 'some') {
+      payment = paymentData.value;
     }
-
+    
+    const formattedPayment = {
+      id: paymentId,
+      merchant: payment.merchant?.value || 'Unknown',
+      customer: payment.customer?.value || 'Unknown',
+      amount: payment.amount?.value || '0',
+      currency: payment.currency?.value || payment.currency?.data || 'STX',
+      status: payment.status?.value || payment.status?.data || 'unknown',
+      createdAt: payment['created-at']?.value ? 
+        new Date(parseInt(payment['created-at'].value) * 1000).toISOString() : null,
+      processedAt: payment['processed-at']?.type === 'some' && payment['processed-at']?.value ? 
+        new Date(parseInt(payment['processed-at'].value.value) * 1000).toISOString() : null,
+      description: payment.description?.value || payment.description?.data || 'No description',
+      metadata: payment.metadata?.value || payment.metadata?.data || '{}'
+    };
+    
+    return NextResponse.json({
+      success: true,
+      payment: formattedPayment
+    });
+    
   } catch (error) {
-    console.error('Error fetching payment:', error);
+    console.error(`❌ API Error loading payment ${paymentId}:`, error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { 
+        success: false, 
+        error: 'Failed to load payment',
+        details: error.message 
+      },
       { status: 500 }
     );
   }

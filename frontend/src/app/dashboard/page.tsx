@@ -35,6 +35,7 @@ export default function MerchantDashboard() {
   const [userAddress, setUserAddress] = useState('');
   const [isConnected, setIsConnected] = useState(false);
   const [merchantAddress, setMerchantAddress] = useState('ST3T5EYGK18FP88DQJ5KDWWPKMMBX6Q8WWKR5CBXP');
+  const [apiKey, setApiKey] = useState('');
   const [stats, setStats] = useState({
     totalVolume: 0,
     successfulPayments: 0,
@@ -54,6 +55,8 @@ export default function MerchantDashboard() {
         const address = localStorage.addresses.stx[0].address;
         setIsConnected(true);
         setUserAddress(address);
+        // Get or create API key for this wallet
+        await getOrCreateApiKey(address);
       }
     } catch (error) {
       console.error('Error checking wallet connection:', error);
@@ -70,9 +73,42 @@ export default function MerchantDashboard() {
         const address = response.addresses.stx[0].address;
         setIsConnected(true);
         setUserAddress(address);
+        // Get or create API key for this wallet
+        await getOrCreateApiKey(address);
       }
     } catch (error) {
       console.error('Failed to connect wallet:', error);
+    }
+  };
+
+  // Get or create API key for wallet
+  const getOrCreateApiKey = async (walletAddress: string) => {
+    try {
+      console.log('🔑 Getting API key for wallet:', walletAddress);
+      
+      const response = await fetch('/api/auth', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ walletAddress }),
+      });
+
+      const data = await response.json();
+      
+      if (data.success) {
+        setApiKey(data.apiKey);
+        console.log('✅ API key obtained:', data.apiKey);
+        if (data.isNewKey) {
+          console.log('🆕 New API key created!');
+        } else {
+          console.log('♻️ Existing API key retrieved');
+        }
+      } else {
+        console.error('❌ Failed to get API key:', data.error);
+      }
+    } catch (error) {
+      console.error('❌ Error getting API key:', error);
     }
   };
 
@@ -294,12 +330,12 @@ export default function MerchantDashboard() {
                   </button>
                 </div>
               ) : (
-                <button
+              <button 
                   onClick={connectWallet}
                   className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 font-medium"
-                >
+              >
                   Connect Wallet
-                </button>
+              </button>
               )}
               <button 
                 onClick={handleCopyContract}
@@ -318,7 +354,7 @@ export default function MerchantDashboard() {
           
           {/* Main Content */}
           <div className="lg:col-span-3">
-            {/* Stats */}
+        {/* Stats */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <div className="bg-white p-6 rounded-lg shadow border">
             <h3 className="text-sm font-medium text-gray-500">Total Volume</h3>
@@ -367,15 +403,15 @@ export default function MerchantDashboard() {
             </div>
             
             <div className="space-y-3">
-              <div>
+            <div>
                 <p className="text-sm text-gray-500">Contract Address</p>
                 <p className="text-sm text-gray-900 font-mono">{CONTRACT_ADDRESS}.{CONTRACT_NAME}</p>
-              </div>
-              <div>
+            </div>
+            <div>
                 <p className="text-sm text-gray-500">Platform Fee</p>
                 <p className="text-sm text-gray-900">2.5%</p>
-              </div>
-              <div>
+            </div>
+            <div>
                 <p className="text-sm text-gray-500">Network</p>
                 <p className="text-sm text-gray-900">Stacks Testnet</p>
               </div>
@@ -411,7 +447,7 @@ export default function MerchantDashboard() {
               <p className="text-gray-400 text-sm mt-1">Create your first payment to see it here</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+          <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200">
                 <thead className="bg-gray-50">
                   <tr>
@@ -420,26 +456,26 @@ export default function MerchantDashboard() {
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Description
-                    </th>
+                  </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Amount
-                    </th>
+                    Amount
+                  </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Status
-                    </th>
+                    Status
+                  </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Merchant
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Customer
-                    </th>
+                  </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Created
-                    </th>
-                  </tr>
-                </thead>
+                    Created
+                  </th>
+                </tr>
+              </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
-                  {payments.map((payment) => (
+                {payments.map((payment) => (
                     <tr key={payment.id} className="hover:bg-gray-50">
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="flex items-center space-x-2">
@@ -455,7 +491,7 @@ export default function MerchantDashboard() {
                         <div className="text-xs text-gray-500 truncate max-w-xs" title={payment.metadata}>
                           {payment.metadata}
                         </div>
-                      </td>
+                    </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-sm font-semibold text-gray-900">
                           {formatSTX(payment.amount)} STX
@@ -463,38 +499,38 @@ export default function MerchantDashboard() {
                         <div className="text-xs text-gray-500">
                           {payment.amount} microSTX
                         </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getStatusColor(payment.status)}`}>
                           {getStatusIcon(payment.status)} {payment.status}
-                        </span>
-                      </td>
+                      </span>
+                    </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-xs font-mono text-gray-600">
                           {payment.merchant.slice(0, 8)}...{payment.merchant.slice(-6)}
                         </div>
-                      </td>
+                    </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <div className="text-xs font-mono text-gray-600">
                           {payment.customer.slice(0, 8)}...{payment.customer.slice(-6)}
                         </div>
                         {payment.customer === userAddress && (
                           <div className="text-xs text-blue-600 font-medium">You</div>
-                        )}
-                      </td>
+                      )}
+                    </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {payment.createdAt}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           )}
         </div>
 
             {/* Integration Examples */}
-            <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="bg-white p-6 rounded-lg shadow border">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">API Integration</h3>
                 <p className="text-sm text-gray-600 mb-4">Create payments programmatically with our REST API</p>
@@ -506,8 +542,8 @@ export default function MerchantDashboard() {
     "description": "Premium Plan",
     "merchantAddress": "${merchantAddress}"
   }'`}
-                </pre>
-              </div>
+            </pre>
+          </div>
 
               <div className="bg-white p-6 rounded-lg shadow border">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Widget Integration</h3>
@@ -519,7 +555,7 @@ export default function MerchantDashboard() {
   merchantAddress="${merchantAddress}"
   onSuccess={handleSuccess}
 />`}
-                </pre>
+            </pre>
               </div>
             </div>
           </div>
@@ -531,56 +567,55 @@ export default function MerchantDashboard() {
               {/* API Key Box */}
               <div className="bg-white rounded-lg shadow border p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-semibold text-gray-900">API Keys</h3>
+                  <h3 className="text-lg font-semibold text-gray-900">API Key</h3>
                   <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Live</span>
                 </div>
                 
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Publishable key
-                    </label>
-                    <div className="flex items-center space-x-2">
-                      <code className="flex-1 bg-gray-50 border rounded px-3 py-2 text-xs font-mono text-gray-900 truncate">
-                        lum_pk_test_123...abc
-                      </code>
-                      <button
-                        onClick={() => navigator.clipboard.writeText('lum_pk_test_123...abc')}
-                        className="p-2 text-gray-400 hover:text-gray-600"
-                        title="Copy"
-                      >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                        </svg>
-                      </button>
+                {apiKey ? (
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Your API Key
+                      </label>
+                      <div className="flex items-center space-x-2">
+                        <code className="flex-1 bg-gray-50 border rounded px-3 py-2 text-xs font-mono text-gray-900 break-all">
+                          {apiKey}
+                        </code>
+                        <button
+                          onClick={() => {
+                            navigator.clipboard.writeText(apiKey);
+                            alert('API key copied to clipboard!');
+                          }}
+                          className="p-2 text-gray-400 hover:text-gray-600"
+                          title="Copy API Key"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                          </svg>
+                        </button>
+                      </div>
+                      <p className="text-xs text-gray-500 mt-2">
+                        Use this key in your NPM package or API calls
+                      </p>
                     </div>
                   </div>
-                  
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Secret key
-                    </label>
-                    <div className="flex items-center space-x-2">
-                      <code className="flex-1 bg-gray-50 border rounded px-3 py-2 text-xs font-mono text-gray-900 truncate">
-                        lum_sk_test_456...def
-                      </code>
-                      <button
-                        onClick={() => navigator.clipboard.writeText('lum_sk_test_456...def')}
-                        className="p-2 text-gray-400 hover:text-gray-600"
-                        title="Copy"
-                      >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                        </svg>
-                      </button>
+                ) : (
+                  <div className="text-center py-4">
+                    <div className="text-gray-500 mb-2">
+                      <svg className="w-8 h-8 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v-2H7v-2H4a1 1 0 01-1-1v-1m0 0V9a6 6 0 016-6h2a1 1 0 011 1v3m-6 0a2 2 0 012-2h2a2 2 0 012 2v1H9V9z" />
+                      </svg>
                     </div>
+                    <p className="text-sm text-gray-600">Connect your wallet to get your API key</p>
                   </div>
-                </div>
+                )}
                 
                 <div className="mt-4 pt-4 border-t">
-                  <button className="text-sm text-blue-600 hover:text-blue-700 font-medium">
-                    Manage API keys →
-                  </button>
+                  <div className="text-xs text-gray-500">
+                    <p>• One API key per wallet</p>
+                    <p>• Never regenerated automatically</p>
+                    <p>• Use in your applications safely</p>
+                  </div>
                 </div>
               </div>
 
