@@ -10,6 +10,7 @@ import {
 } from '@stacks/transactions';
 import { STACKS_TESTNET } from '@stacks/network';
 import { connect, disconnect, request, getLocalStorage } from '@stacks/connect';
+import AIChatbot from '@/components/AIChatbot';
 
 // Use the working contract from your test
 const CONTRACT_ADDRESS = 'STSK20J22GK8YK9Q2RE7S574HF6Y616AJ2N9CF6Z';
@@ -634,6 +635,13 @@ export default function MerchantDashboard() {
           </div>
         )}
       </div>
+
+      {/* AI Chatbot */}
+      <AIChatbot 
+        payments={payments}
+        userAddress={userAddress}
+        stats={stats}
+      />
     </div>
   );
 }

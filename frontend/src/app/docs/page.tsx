@@ -102,7 +102,6 @@ export default function CheckoutPage() {
     <PaymentWidget
       amount={1000000}  // 0.01 sBTC (in satoshis)
       description="Premium Plan Subscription"
-      merchantAddress="ST2T5QMZ2AS5N2P6V0S51EVYVKV32QD44DR9T3FRR"
       onSuccess={(paymentId) => {
         console.log('Payment successful:', paymentId);
         // Handle success - redirect, show confirmation, etc.
@@ -123,7 +122,6 @@ export default function CheckoutPage() {
     <PaymentWidget
       amount={1000000}
       description="Premium Plan Subscription"
-      merchantAddress="ST2T5QMZ2AS5N2P6V0S51EVYVKV32QD44DR9T3FRR"
       onSuccess={(paymentId) => {
         console.log('Payment successful:', paymentId);
       }}
