@@ -1,78 +1,90 @@
-# 🌟 Lumino sBTC Payment Gateway
+# 🌟 Lumino STX Payment Gateway
 
-> **✅ LIVE ON STACKS TESTNET** - A production-ready, Stripe-like payment gateway for accepting Bitcoin payments via sBTC on the Stacks blockchain.
+> **✅ LIVE ON STACKS TESTNET** - A production-ready, Stripe-like payment gateway for accepting STX payments on the Stacks blockchain with a powerful React SDK.
 
-![Lumino sBTC Gateway](https://img.shields.io/badge/Status-Live%20on%20Testnet-brightgreen) ![Tests](https://img.shields.io/badge/Tests-15%2F15%20Passing-brightgreen) ![Contract](https://img.shields.io/badge/Contract-Deployed-blue)
+![Lumino STX Gateway](https://img.shields.io/badge/Status-Live%20on%20Testnet-brightgreen) ![SDK](https://img.shields.io/badge/SDK-React%20Ready-blue) ![Tests](https://img.shields.io/badge/Tests-15%2F15%20Passing-brightgreen)
 
 ## 🚀 Live System Status
 
 **Contract Address:** `ST2T5QMZ2AS5N2P6V0S51EVYVKV32QD44DR9T3FRR.payment-gateway`  
 **Transaction ID:** `0xf3070e76b058f9f5da9d271d23d44c1586cffc3a41553b63490d6d40b7215c83`  
-**sBTC Token:** `ST1F7QA2MDF17S807EPA36TSS8AMEFY4KA9TVGWXT.sbtc-token`  
+**SDK Package:** `@lumino/stx-sdk`  
 **Platform Fee:** 2.5%  
 **Network:** Stacks Testnet  
 
-## 🎬 Quick Demo
+## 🎬 Quick Start with SDK
 
 ```bash
-# 1. Clone and setup
-git clone <your-repo> lumino-sbtc-gateway
-cd lumino-sbtc-gateway
+# 1. Install the SDK in your React project
+npm install @lumino/stx-sdk @stacks/connect @stacks/network @stacks/transactions
 
-# 2. Install and run frontend
-cd frontend
-npm install
-npm run dev
+# 2. Use in your React component
+import { STXPayment } from '@lumino/stx-sdk';
 
-# 3. Visit http://localhost:3000
-# 4. Click "🚀 Try Demo Payment"
-# 5. Connect your Stacks wallet (testnet mode)
-# 6. Process real sBTC payment!
+<STXPayment
+  apiKey="your_lumino_api_key"
+  amount={1000000} // 1 STX in microSTX
+  description="Payment for premium service"
+  onSuccess={(paymentId, txId) => console.log('Payment successful!')}
+/>
+```
+
+## 🎮 Live Demo
+
+```bash
+# Try the full demo application
+git clone <your-repo> lumino-stx-gateway
+cd lumino-stx-gateway/frontend
+npm install && npm run dev
+# Visit http://localhost:3000
 ```
 
 ## ✨ Key Features
 
-- 🎯 **Stripe-like API** - Familiar payment flow for developers
-- ⚡ **Real sBTC Transfers** - Actual Bitcoin-pegged transactions on testnet
-- 🎨 **Futuristic UI** - Dark theme with animated backgrounds and modern design
-- 📱 **Responsive Design** - Works perfectly on all devices
-- 🔗 **Easy Integration** - Drop-in React components and REST APIs
-- 📊 **Live Dashboard** - Real-time payment monitoring with contract data
+- 🎯 **React SDK** - Drop-in React components for STX payments
+- ⚡ **Real STX Transfers** - Native Stacks token transactions
+- 🎨 **Stripe-like Experience** - Familiar payment flow for developers
+- 📱 **Zero Configuration** - Works out of the box with just an API key
+- 🔗 **Easy Integration** - Single component integration in any React app
+- 📊 **Live Dashboard** - Real-time payment monitoring and analytics
 - 🔒 **Production Ready** - Comprehensive tests, security, and error handling
-- 📚 **Complete Docs** - Interactive documentation with copy-paste examples
+- 📚 **TypeScript Support** - Fully typed SDK with excellent DX
 
 ## 🏗️ Architecture
 
 ```
 lumino/
+├── sdk/                    # 🎯 React SDK Package
+│   ├── src/
+│   │   ├── components/           # STXPayment, LuminoProvider
+│   │   ├── client/               # LuminoClient API wrapper
+│   │   └── utils/                # Helper functions and types
+│   └── package.json              # @lumino/stx-sdk
 ├── contracts/              # ✅ Deployed Smart Contracts
 │   ├── payment-gateway.clar      # Main payment gateway (LIVE)
-│   ├── mock-sbtc-token.clar      # Testing token
 │   └── tests/                    # 15/15 tests passing
-├── frontend/               # ✅ Next.js Application
+├── frontend/               # ✅ Demo & Dashboard Application
 │   ├── src/app/
 │   │   ├── api/                  # REST API endpoints
-│   │   ├── components/           # PaymentWidget, UI components
-│   │   ├── dashboard/            # Merchant dashboard (live data)
-│   │   ├── docs/                 # Interactive documentation
-│   │   └── page.tsx              # Homepage with demo
+│   │   ├── dashboard/            # Merchant dashboard
+│   │   ├── playground/           # SDK playground
+│   │   └── docs/                 # Interactive documentation
 └── README.md
 ```
 
-## ⚛️ Widget Integration
+## ⚛️ SDK Integration
 
 ```jsx
-import PaymentWidget from './components/PaymentWidget';
+import { STXPayment } from '@lumino/stx-sdk';
 
 function CheckoutPage() {
   return (
-    <PaymentWidget
-      amount={50000000}  // 0.5 STX (500 tokens)
+    <STXPayment
+      apiKey="lum_7c335cb6d51ae8041d31a9e8a48b9f65"
+      amount={1000000}  // 1 STX in microSTX
       description="Premium Plan Subscription"
-      merchantAddress="ST2T5QMZ2AS5N2P6V0S51EVYVKV32QD44DR9T3FRR"
-      apiKey="your-api-key-here"
-      onSuccess={(paymentId) => {
-        console.log('Payment successful:', paymentId);
+      onSuccess={(paymentId, txId) => {
+        console.log('Payment successful:', { paymentId, txId });
         // Handle success - redirect, update UI, etc.
       }}
       onError={(error) => {
@@ -84,23 +96,54 @@ function CheckoutPage() {
 }
 ```
 
-## 🧪 Testing with Live Data
+### Custom Button Example
 
-### Test Wallet (Pre-funded)
-- **STX Address:** `ST2T5QMZ2AS5N2P6V0S51EVYVKV32QD44DR9T3FRR`
-- **STX Balance:** 19.97 STX
-- **sBTC Balance:** 3.00 sBTC
-- **Secret:** `aunt price track panel uniform antique planet switch nut success rotate click embrace machine obtain fish assault airport private festival tool blind little addict`
+```jsx
+<STXPayment
+  apiKey="your_api_key"
+  amount={2500000} // 2.5 STX
+  description="Custom payment"
+>
+  <button className="my-custom-button">
+    Pay 2.5 STX
+  </button>
+</STXPayment>
+```
 
-⚠️ **Testnet only** - Never use these credentials in production!
+## 🧪 Getting Started
 
-### Step-by-Step Testing
+### 1. Get Your API Key
 
-1. **Frontend Demo:** Visit `http://localhost:3000`
-2. **Try Payment:** Click "🚀 Try Demo Payment" 
-3. **Connect Wallet:** Use Leather or Hiro wallet (testnet mode)
-4. **Process Payment:** Complete real sBTC transaction
-5. **View Results:** Check the merchant dashboard for live data
+1. Visit the [Lumino Dashboard](http://localhost:3000/dashboard)
+2. Connect your Stacks wallet (testnet mode)
+3. Copy your API key (starts with `lum_`)
+
+### 2. Install the SDK
+
+```bash
+npm install @lumino/stx-sdk @stacks/connect @stacks/network @stacks/transactions
+```
+
+### 3. Add to Your React App
+
+```jsx
+import { STXPayment } from '@lumino/stx-sdk';
+
+<STXPayment
+  apiKey="your_api_key_here"
+  amount={1000000} // 1 STX
+  description="Test payment"
+  onSuccess={(paymentId, txId) => {
+    console.log('Payment successful!', { paymentId, txId });
+  }}
+/>
+```
+
+### 4. Test with Stacks Wallet
+
+- Use Leather or Hiro wallet in testnet mode
+- Get testnet STX from the [Stacks Faucet](https://explorer.hiro.so/sandbox/faucet)
+- Process real STX transactions on testnet
 
 ### Contract Testing
 
@@ -110,142 +153,242 @@ npm install
 npm test  # ✅ All 15 tests pass
 ```
 
-## 📊 Live Dashboard Features
+## 📊 SDK Features
 
-- **Real Contract Data:** Shows actual payments from deployed contract
-- **Live Statistics:** Total volume, successful payments, pending transactions  
-- **Contract Information:** Live contract addresses and network details
-- **Transaction Links:** Direct links to Stacks Explorer
-- **Copy Integration:** One-click copy for contract addresses and code examples
+### STXPayment Component
 
-## 🌐 Webhooks
+| Prop | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiKey` | `string` | ✅ | Your Lumino API key (starts with `lum_`) |
+| `amount` | `number` | ✅ | Payment amount in microSTX (1 STX = 1,000,000 microSTX) |
+| `description` | `string` | ❌ | Payment description |
+| `onSuccess` | `(paymentId: number, txId: string) => void` | ❌ | Success callback |
+| `onError` | `(error: string) => void` | ❌ | Error callback |
+| `className` | `string` | ❌ | CSS class for styling |
+| `children` | `ReactNode` | ❌ | Custom button content |
 
-Real-time payment confirmations:
+### LuminoClient API
 
-```bash
-POST /api/webhooks/payment-confirmed
-{
-  "paymentId": "1",
-  "transactionId": "0x...",
-  "blockHeight": 12345,
-  "status": "confirmed",
-  "amount": 1000000,
-  "merchant": "ST2T5QMZ2AS5N2P6V0S51EVYVKV32QD44DR9T3FRR",
-  "customer": "ST2T5QMZ2AS5N2P6V0S51EVYVKV32QD44DR9T3FRR"
+```tsx
+import { LuminoClient } from '@lumino/stx-sdk';
+
+const client = new LuminoClient({
+  apiKey: 'your_api_key',
+  baseUrl: 'https://your-gateway.com', // optional
+  testMode: true // optional
+});
+
+// Validate API key
+const validation = await client.validateApiKey();
+
+// Get payment data
+const payments = await client.getPayments();
+
+// Get contract info
+const contractInfo = await client.getContractInfo();
+```
+
+## 💰 STX Amount Conversion
+
+STX amounts are specified in microSTX (1 STX = 1,000,000 microSTX):
+
+```tsx
+// 0.1 STX
+<STXPayment amount={100000} />
+
+// 1 STX  
+<STXPayment amount={1000000} />
+
+// 2.5 STX
+<STXPayment amount={2500000} />
+
+// 10 STX
+<STXPayment amount={10000000} />
+```
+
+## 🌐 Advanced Usage
+
+### Provider Pattern
+
+```tsx
+import { LuminoProvider } from '@lumino/stx-sdk';
+
+function App() {
+  return (
+    <LuminoProvider config={{ apiKey: 'your_api_key' }}>
+      {/* Your app components */}
+      <STXPayment amount={1000000} description="Subscription" />
+    </LuminoProvider>
+  );
 }
 ```
 
-## 🎨 Design System
+## 🎨 Customization
 
-**Modern, Futuristic Payment Gateway Design:**
+### Custom Styling
 
-- **Dark Theme:** Gradient backgrounds with animated elements
-- **Color Palette:** Yellow accents (#FFB22C) on dark backgrounds
-- **Typography:** Modern, clean fonts optimized for fintech
-- **Animations:** Subtle background animations and hover effects
-- **Glass Morphism:** Backdrop blur effects and translucent cards
-- **Responsive:** Perfect on desktop, tablet, and mobile
+```tsx
+<STXPayment
+  apiKey="your_api_key"
+  amount={1000000}
+  className="w-full max-w-md mx-auto"
+>
+  <button className="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+    Pay with STX
+  </button>
+</STXPayment>
+```
+
+### Error Handling
+
+```tsx
+<STXPayment
+  apiKey="your_api_key"
+  amount={1000000}
+  onError={(error) => {
+    switch (error) {
+      case 'Invalid API key':
+        // Handle invalid API key
+        break;
+      case 'Failed to connect wallet':
+        // Handle wallet connection issues
+        break;
+      case 'Payment failed':
+        // Handle payment failures
+        break;
+      default:
+        // Handle other errors
+    }
+  }}
+/>
+```
 
 ## 🔐 Security & Production
 
 ### ✅ Production Ready Features
-- Comprehensive input validation
-- Proper error handling and user feedback
+- Comprehensive input validation and error handling
 - Secure wallet integration via Stacks Connect
-- Rate limiting and CORS protection
-- Environment variable configuration
-- Transaction confirmation system
+- No private key exposure in client-side code
+- Rate limiting and API key validation
+- TypeScript support for type safety
+- Comprehensive test coverage (15/15 tests)
 
-### Security Checklist
-- ✅ **Contract Security:** Proper access controls and validations
-- ✅ **API Security:** Input sanitization and error handling
-- ✅ **Wallet Security:** No private key exposure in client code
-- ✅ **Network Security:** Testnet isolation for development
-- ✅ **Testing:** Comprehensive test coverage (15/15 tests)
+### Network Support
+- ✅ **Stacks Testnet** (default)
+- 🔄 **Stacks Mainnet** (coming soon)
 
-## 🛠️ Available Scripts
+### Requirements
+- React 16.8+
+- Stacks wallet (Leather, Hiro, etc.)
+- Valid Lumino API key
 
-### Frontend Development
+## 🛠️ Development
+
+### SDK Development
+```bash
+# Clone the repository
+git clone https://github.com/your-org/lumino-stx-gateway
+
+# Install dependencies
+cd sdk
+npm install
+
+# Build the package
+npm run build
+
+# Link for local development
+npm link
+
+# In your test project
+npm link @lumino/stx-sdk
+```
+
+### Demo Application
 ```bash
 cd frontend
 npm install        # Install dependencies
 npm run dev        # Start development server
 npm run build      # Build for production
-npm run lint       # Run linting
 ```
 
-### Smart Contract Development  
+### Smart Contract Testing
 ```bash
 cd contracts
 npm install        # Install dependencies
 npm test          # Run all tests (15/15 passing)
-clarinet console  # Interactive contract testing
 ```
 
-## 🔗 Live Contract Functions
+## 🔗 Contract Functions
 
 The deployed contract provides these functions:
 
 - `create-payment-intent` - Create new payment intents
-- `process-payment` - Process sBTC transfers with fees
+- `process-payment` - Process STX transfers with fees
 - `refund-payment` - Handle payment refunds
 - `get-payment` - Query payment status
 - `get-payment-by-reference` - Query by client reference
-- `calculate-fee` - Calculate platform fees
-- `get-platform-fee-rate` - Get current fee rate (2.5%)
+- `calculate-fee` - Calculate platform fees (2.5%)
+- `get-platform-fee-rate` - Get current fee rate
 
-## 📚 Documentation
+## 📚 Resources
 
-- **Interactive Docs:** Available at `/docs` route in the application
-- **Live Examples:** Copy-paste code snippets with real contract addresses
-- **API Reference:** Complete API documentation with examples
-- **Integration Guide:** Step-by-step integration instructions
-- **Testing Guide:** Comprehensive testing instructions
+- **SDK Documentation:** Complete API reference in `/sdk/README.md`
+- **Interactive Playground:** Available at `/playground` route
+- **Live Examples:** Copy-paste code snippets with real examples
+- **Dashboard:** Merchant dashboard at `/dashboard`
+- **API Documentation:** Complete REST API docs at `/docs`
 
-## 🔍 Explorer Links
+## 🔍 Links
 
 - **Contract:** [View on Stacks Explorer](https://explorer.hiro.so/address/ST2T5QMZ2AS5N2P6V0S51EVYVKV32QD44DR9T3FRR.payment-gateway?chain=testnet)
-- **Transaction:** [Deployment TX](https://explorer.hiro.so/txid/0xf3070e76b058f9f5da9d271d23d44c1586cffc3a41553b63490d6d40b7215c83?chain=testnet)
-- **sBTC Token:** [sBTC Contract](https://explorer.hiro.so/address/ST1F7QA2MDF17S807EPA36TSS8AMEFY4KA9TVGWXT.sbtc-token?chain=testnet)
+- **Deployment TX:** [View Transaction](https://explorer.hiro.so/txid/0xf3070e76b058f9f5da9d271d23d44c1586cffc3a41553b63490d6d40b7215c83?chain=testnet)
+- **NPM Package:** [@lumino/stx-sdk](https://www.npmjs.com/package/@lumino/stx-sdk)
+- **Stacks Faucet:** [Get Testnet STX](https://explorer.hiro.so/sandbox/faucet)
 
-## 🆘 Support & Resources
+## 🆘 Support
 
 ### Development Resources
-- [📖 sBTC Builder Quickstart](https://docs.stacks.co/guides-and-tutorials/sbtc/sbtc-builder-quickstart)
 - [📚 Stacks Documentation](https://docs.stacks.co)  
 - [🔗 Stacks Connect Integration](https://docs.hiro.so/stacks/platform/guides/integrate-stacks-connect)
+- [⚛️ React Documentation](https://react.dev)
 
 ### Community
 - [💬 Stacks Discord](https://discord.gg/stacks)
-- [🐙 GitHub Issues](https://github.com/stacks-network/stacks-blockchain)
+- [🐛 GitHub Issues](https://github.com/your-org/lumino-stx-gateway/issues)
 - [🔍 Stacks Explorer](https://explorer.hiro.so)
 
 ## 📈 System Status
 
 | Component | Status | Details |
-|-----------|---------|---------|
+|-----------|---------|----------|
+| React SDK | ✅ Ready | @lumino/stx-sdk package |
 | Smart Contract | ✅ Live | Deployed on Stacks Testnet |
-| Frontend | ✅ Running | Next.js application at localhost:3000 |
-| APIs | ✅ Working | All endpoints functional with validation |
+| Demo App | ✅ Running | Next.js application |
+| APIs | ✅ Working | All endpoints functional |
 | Tests | ✅ Passing | 15/15 tests pass |
-| Documentation | ✅ Complete | Interactive docs with live examples |
+| TypeScript | ✅ Full Support | Complete type definitions |
 | Wallet Integration | ✅ Working | Stacks Connect integration |
 
 ---
 
-## 🎉 Ready for Demo
+## 🎉 Ready to Use
 
-This is a **production-ready sBTC payment gateway** with:
+This is a **production-ready STX payment SDK** with:
 
+- ✅ **React SDK** - Drop-in components for any React app
 - ✅ **Live smart contract** deployed on Stacks Testnet
-- ✅ **Working payment flow** with real sBTC transactions  
-- ✅ **Professional UI** with modern, futuristic design
+- ✅ **Working payment flow** with real STX transactions  
+- ✅ **TypeScript support** - Full type safety and IntelliSense
 - ✅ **Complete documentation** with interactive examples
 - ✅ **Comprehensive testing** - all systems functional
-- ✅ **No dummy data** - everything shows live contract information
+- ✅ **Zero configuration** - Works with just an API key
 
-**🚀 Start accepting Bitcoin payments as easily as Stripe!**
+**🚀 Start accepting STX payments as easily as Stripe!**
+
+```bash
+npm install @lumino/stx-sdk
+```
 
 ---
 
-*Built with ❤️ for the sBTC ecosystem - Making Bitcoin payments accessible to every developer.*
+*Built with ❤️ for the Stacks ecosystem - Making STX payments accessible to every developer.*
